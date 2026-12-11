@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Training Log v8</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Training"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
+<style>
+:root{--bg:#f3f3f0;--fg:#1b1b1b;--card:#fff;--ln:#d5d5cf;--fld:#fff;--fldb:#b4b4ab;--fil:#e7f0fb;--ac:#17497f;--mut:#666;--ok:#2e8b57;--bad:#c0392b;--warn:#c98a00}
+@media(prefers-color-scheme:dark){:root{--fld:#2b2b2b;--fldb:#585858;--fil:#1f3350;--bg:#141414;--fg:#ececec;--card:#212121;--ln:#3d3d3d;--ac:#7fb0f0;--mut:#9a9a9a;--ok:#4cc38a;--bad:#ff7a6b;--warn:#e6b030}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.35 -apple-system,system-ui,sans-serif;padding:0 0 env(safe-area-inset-bottom)}
+#hd{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding-top:env(safe-area-inset-top,0px)}
+nav{display:flex;gap:3px;padding:6px 6px 4px}
+nav button{flex:1;min-width:0;height:42px;padding:0;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--fg);font-size:13px;font-weight:600}
+nav button{position:relative}nav button::after{content:"";position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;display:none}nav button[data-s=ok]::after{display:block;background:var(--ok)}nav button[data-s=p]::after{display:block;background:var(--warn)}
+nav button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+#bar{display:flex;justify-content:space-between;gap:8px;padding:2px 10px 6px;font-size:12px;color:var(--mut)}
+#warn{font-weight:700;color:var(--warn)}#warn.bad{color:var(--bad)}
+.p{display:none;padding:10px 10px 150px}.p.on{display:block}
+h2{font-size:21px;margin:8px 2px 6px}h3{font-size:17px;margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:10px}
+.t{color:var(--mut);font-size:14px;margin-bottom:6px}
+label{display:block;font-size:13px;color:var(--mut)}
+.in{display:block;width:100%;height:46px;margin-top:3px;background:var(--fld);color:var(--fg);border:1px solid var(--fldb);border-radius:8px;font-size:18px;min-width:0;padding:0 8px;text-align:center}
+input.n{text-align:left;font-size:16px;height:42px;margin-top:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.r{display:grid;grid-template-columns:22px 1fr 1fr 1.9fr;gap:5px;align-items:center;margin-bottom:6px}
+.r span,.r b{text-align:center;font-size:13px;color:var(--mut);font-weight:600}
+.r .in{margin:0}
+.rb{display:flex;gap:3px}
+.rb button{flex:1;height:46px;padding:0;border:1px solid var(--fldb);border-radius:8px;background:var(--fld);color:var(--fg);font-size:17px;font-weight:600}
+.rb button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.in.f{background:var(--fil);border-color:var(--ac)}
+input[type=date].in{-webkit-appearance:none;appearance:none;max-width:100%;line-height:44px}input[type=date].in::-webkit-date-and-time-value{text-align:center}
+.g2>label,.card{min-width:0}
+.ss{display:inline-block;background:var(--ac);color:var(--bg);border-radius:5px;font-size:12px;padding:1px 6px;vertical-align:2px}
+.fl{display:none;margin-top:6px;font-weight:600;color:var(--ok)}.fl.on{display:block}
+.sug{margin-top:10px;padding:8px 10px;border-radius:6px;border-left:5px solid var(--ln);background:var(--bg);font-weight:600;font-size:15px;color:var(--mut)}
+.sug.ok,.sug.mid,.sug.bad{color:var(--fg)}.sug.ok{border-left-color:var(--ok)}.sug.mid{border-left-color:var(--warn)}.sug.bad{border-left-color:var(--bad)}
+.btn{width:100%;height:52px;border:0;border-radius:10px;background:var(--ac);color:var(--bg);font-size:18px;font-weight:600;margin-top:8px}
+.btn.alt{background:var(--card);color:var(--fg);border:2px solid var(--ac)}
+.btn.dng{background:var(--card);color:var(--bad);border:2px solid var(--bad);height:44px;font-size:16px}
+textarea{display:none;width:100%;height:220px;margin-top:8px;font:13px/1.35 ui-monospace,Menlo,monospace;background:var(--card);color:var(--fg);border:1px solid var(--ln);border-radius:8px;padding:8px}
+.msg{font-size:14px;color:var(--mut);margin-top:6px}
+.cd{border-left:5px solid var(--ln)}.cd.done{border-left-color:var(--ok)}
+.nm{font-size:19px;font-weight:700;margin:0 0 8px}
+.chips{display:flex;gap:8px;margin-bottom:8px}
+.chip{flex:1;border-radius:10px;padding:6px 4px;text-align:center;background:var(--bg);border:1px solid var(--ln)}
+.chip b{display:block;font-size:21px;line-height:1.1}.chip i{display:block;font-style:normal;font-size:12px;color:var(--mut)}
+.chip.rr{background:var(--ac);border-color:var(--ac);color:var(--bg)}.chip.rr i{color:inherit;opacity:.85}
+.last{font-size:13px;color:var(--mut);margin-bottom:8px}.aim{font-size:15px;font-weight:700;color:var(--ac);margin-bottom:8px}
+.cf{margin-top:8px}.ck{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--fg)}.ck input{width:24px;height:24px}
+.nt{display:none}.nt.on{display:block}.lk{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ac);font-size:15px;font-weight:600;padding:8px 0 2px}
+details{margin-top:6px}summary{padding:12px 0;font-weight:600;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:12px;color:var(--mut);font-weight:600;text-align:center;padding:2px}
+td{text-align:center;padding:7px 2px;border-top:1px solid var(--ln)}
+td:first-child{text-align:left;font-weight:700}
+td.mx{color:var(--bad);font-weight:700}td.up{color:var(--mut)}
+.ln{padding:8px 0;border-top:1px solid var(--ln);font-size:14px}
+.ln b{display:inline-block;width:40px}
+.gd{color:var(--ok);font-weight:600}.bd{color:var(--bad);font-weight:600}
+#clk{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--ac);color:var(--bg);font-weight:700;font-size:18px;padding:8px 18px;border-radius:22px;z-index:9}
+#clk.mid{background:var(--warn);color:#111}#clk.bad{background:var(--bad);color:#fff}
+</style></head><body>
+<div id="hd"><nav id="nav"></nav><div id="bar"><span id="sav"></span><span id="warn"></span></div></div>
+<div id="app"></div><div id="clk"></div>
+<script>
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+const W=parseInt(LS.get('trk_v8_cur'))||1,PV="p1",TV=8;
+let PLAN=null;try{PLAN=JSON.parse(LS.get('trk_v8_plan'+W)||'null')}catch(e){}
+const unit=n=>/dumbbell|split squat/i.test(n)?"lb/hand":"lb";
+const PREV=(PLAN&&PLAN.prev)||{}; // from the weekly plan file: {'mon0':{last:'155x10@2 ...',aim:'...'}}
+const D0=[
+['mon','Mon',"Upper A (Gold's)",[['Barbell bench press',3,'6-10','1-2'],['Chest-supported row',3,'8-12','1'],['Incline dumbbell press',2,'8-12','1'],['Lat pulldown',2,'8-12','1'],['Pec deck',2,'10-15','0-1','A1'],['Cable lateral raise',2,'12-20','0-1','A2']]],
+['tue','Tue','Lower A (home)',[['Bulgarian split squat (per leg)',3,'10-15','1-2'],['Leg curl',3,'10-15','0-1','A1'],['Leg extension',3,'10-15','0-1','A2'],['Dumbbell calf raise',3,'12-20','0-1','B1'],['Cable crunch',2,'10-15','1-2','B2']]],
+['wed','Wed','Arms, delts, upper back (home, droppable)',[['Cable row, wide grip',3,'10-15','1'],['Reverse cable fly',3,'12-20','0-1','A1'],['Dumbbell lateral raise',3,'12-25','0-1','A2'],['Incline dumbbell curl',3,'10-15','0-1','B1'],['Overhead rope triceps extension',3,'10-15','0-1','B2'],['Myo-rep finisher: Cable lateral raise',4,'15-25 +3-5','0','','Set 1: 15-25 reps to RIR 0. Rest about 15 s (5 deep breaths), then sets 2-4: 3-5 reps each at the same load.']]],
+['thu','Thu','Upper B (home)',[['Incline dumbbell press',3,'12-20','1'],['Seated cable row',3,'8-12','1'],['Cable pulldown',2,'10-15','1'],['Seated dumbbell shoulder press',2,'10-15','1-2'],['Cable lateral raise',2,'12-20','0-1']]],
+['fri','Fri',"Lower B (Gold's)",[['Barbell back squat',3,'6-10','1-2'],['Barbell Romanian deadlift',3,'8-12','1-2'],['Pendulum squat',2,'10-15','1'],['Seated leg curl',2,'10-15','0-1','A1'],['Calf raise',3,'10-20','0-1','A2']]]
+];
+const D=(PLAN&&Array.isArray(PLAN.D)&&PLAN.D.length?PLAN.D:D0);
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const FIELDS=[['s','sleep hours'],['q','sleep quality'],['r','rested'],['o','soreness'],['m','motivation']];
+const NOTE='sets are [load,reps,rir]; null = blank; rir 3 means 3 or more; load in lb; dumbbell and split squat loads are per hand';
+const K='trk_v8_w'+W;
+let st={},svOK=true,lastSave=0,cur=0;
+try{st=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){svOK=false}
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(st));svOK=true;lastSave=Date.now()}catch(x){svOK=false}};
+const pn=v=>{const t=(v||'').trim();return /^(none|no|nil|n\/?a|nope|nothing|-+)\.?$/i.test(t)?'':t};
+const V=k=>st[k]==null?'':String(st[k]);
+const nv=v=>{if(v===''||v==null)return null;const x=parseFloat(v);return isNaN(x)?v:x};
+const dayOf=s=>D.find(d=>d[0]==s)[1];
+const ymd=a=>a.getFullYear()+'-'+String(a.getMonth()+1).padStart(2,'0')+'-'+String(a.getDate()).padStart(2,'0');
+const tm=ms=>new Date(ms).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
+function storedWeeks(){const a=[];try{for(let i=0;i<localStorage.length;i++){const m=/^trk_v8_w(\d+)$/.exec(localStorage.key(i));if(m)a.push(+m[1])}}catch(e){}if(a.indexOf(W)<0)a.push(W);return a.sort((x,y)=>x-y)}
+const sel=(id,k,o)=>`<select class="in" id="${id}" data-k="${k||id}"><option></option>${(o||[1,2,3,4,5]).map(n=>`<option>${n}</option>`).join('')}</select>`;
+const num=(id,m,k)=>`<input class="in" id="${id}" data-k="${k||id}" inputmode="${m||'decimal'}">`;
+const rgrid=Dy=>`<div class="g2"><label>Sleep last night (h)${num(Dy+'s')}</label><label>Sleep quality${sel(Dy+'q')}</label><label>Rested${sel(Dy+'r')}</label><label>Soreness${sel(Dy+'o')}</label><label>Motivation${sel(Dy+'m')}</label><label>Walk / cardio (min)${num(Dy+'a','numeric')}</label></div>`;
+let h=`<section class="p" id="p0"><h2>Week ${W} summary</h2>${PLAN?'':`<div class="card" style="border-left:5px solid var(--warn)"><b>No plan loaded for week ${W}.</b><div class="t" style="margin:4px 0 0">Tap Load plan file below and pick this week's plan file from your Training Log folder. Until then the built-in week 1 program is shown with no Last or Aim lines.</div></div>`}${PLAN&&PLAN.note?`<div class="card"><div class="t" style="margin:0"><b>Plan note:</b> ${PLAN.note}</div></div>`:''}<div class="card"><label>Week starts (Monday)<input type="date" class="in" id="wks" data-k="wks"></label><div class="msg" id="wkw" style="color:#b3261e;font-weight:600"></div>
+<div class="g2" style="margin-top:8px"><label>Viewing week<select class="in" id="wsel" onchange="LS.set('trk_v8_cur',this.value);location.reload()">${storedWeeks().map(w=>`<option${w==W?' selected':''}>${w}</option>`).join('')}</select></label><label>New plan<button class="btn alt" style="margin:3px 0 0;height:46px;font-size:16px" onclick="document.getElementById('pf').click()">Load plan file</button></label></div><input type="file" id="pf" accept=".json,application/json" style="display:none" onchange="loadPlan(this.files[0])"><div class="msg" id="pfm"></div></div><div id="wk"></div>
+<div class="card"><h3>Weekly check-in</h3><div class="t">Once a week, ideally Saturday or Sunday. 1 = worst, 5 = best.</div><div class="g2"><label>Mental load (5 = calm)${sel('wcc')}</label><label>Mood${sel('wcm')}</label><label>Energy${sel('wce')}</label><label>Body (aches, fatigue)${sel('wcb')}</label><label>Nights woken by the baby${sel('wcn',null,[0,1,2,3,4,5,6,7])}</label></div><label style="margin-top:8px">Anything worth knowing<input class="in n" id="wct" data-k="wct" placeholder="Stress, illness, travel, wins"></label></div>
+<div class="card"><h3>Save and send</h3><div class="t">Save the export into your Training Log folder in Files. It always contains the whole week, so you only need one save at the end of each workout. Copy it into the chat only if you want me to read it right away.</div>
+<button class="btn" onclick="saveW()">Save export to Files</button>
+<button class="btn alt" onclick="exW()">Copy week export</button><textarea id="wex" readonly></textarea><div class="msg" id="wexm"></div>
+<div class="msg" id="svm"></div><div class="t" id="xst" style="margin-top:8px"></div>
+<details><summary>Restore and erase</summary>
+<div class="t">Restore reads an export file you saved earlier and refills this page. Use it if the page ever opens empty.</div>
+<button class="btn alt" onclick="document.getElementById('rf').click()">Restore from a saved export</button><input type="file" id="rf" accept=".txt,.json,text/plain,application/json" style="display:none" onchange="restore(this.files[0])">
+<button class="btn dng" style="margin-top:14px" onclick="reset()">Erase this week's entries</button></details></div>
+<div class="t" style="padding:0 4px">Tab dots: amber = entries not exported yet, green = exported. Tracker build 8.1 (web app 1.0).</div></section>`;
+D.forEach((d,i)=>{const s=d[0],Dy='d'+d[1];
+h+=`<section class="p" id="p${i+1}" data-s="${s}"><h2>${d[1]}: ${d[2]}</h2><div class="t" style="padding:0 2px">Matching letters (A1/A2) are a superset: alternate sets, rest after the pair.</div>
+<div class="card"><div class="g2"><label>Date<input type="date" class="in" id="${s}dt" data-k="${s}dt"></label><label>Duration (min)${num(s+'du','numeric')}</label><label style="grid-column:1/-1">Session status${sel(s+'st',null,['Done','Partial','Skipped'])}</label></div>
+<h3 style="margin-top:12px">Readiness (answer first)</h3><div class="t">1 = worst, 5 = best. Soreness: 5 = very sore.</div>${rgrid(Dy)}
+<label style="margin-top:8px">Pain or niggles (blank if none)<input class="in n" id="${s}rp" data-k="${s}rp"></label><div class="sug" id="${s}sg"></div>
+<button class="btn alt" id="${s}bt" onclick="t0('${s}')">Start session timer</button></div>`;
+d[3].forEach((e,j)=>{h+=`<div class="card cd" id="${s}${j}c"><div class="nm">${e[4]?`<span class="ss">${e[4]}</span> `:''}${e[0]}</div><div class="chips"><div class="chip"><b>${e[1]}</b><i>sets</i></div><div class="chip"><b${e[2].length>7?' style="font-size:15px;padding:4px 0"':''}>${e[2]}</b><i>reps</i></div><div class="chip rr"><b>${e[3]}</b><i>target RIR</i></div></div>${e[5]?`<div class="last">${e[5]}</div>`:''}${PREV[s+j]&&PREV[s+j].last?`<div class="last">Last: ${PREV[s+j].last}</div>`:''}${PREV[s+j]&&PREV[s+j].aim?`<div class="aim">Aim: ${PREV[s+j].aim}</div>`:''}<div class="r"><b>Set</b><b>Load (${unit(e[0])})</b><b>Reps</b><b>RIR</b></div>`;
+for(let k=0;k<e[1];k++){const q=s+j+'i'+k;h+=`<div class="r"><span>${k+1}</span>${num(s+j+'l'+k)}${num(s+j+'r'+k,'numeric')}<div class="rb" data-f="${q}">${[0,1,2,3].map(n=>`<button type="button" data-v="${n}">${n==3?'3+':n}</button>`).join('')}<input type="hidden" id="${q}" data-k="${q}"></div></div>`}
+h+=`<div class="fl" id="${s}${j}f">Top of range on every set: add load next session.</div><button type="button" class="lk" id="${s}${j}nb" onclick="tn('${s}${j}')">+ Note</button><div class="nt" id="${s}${j}nt"><input class="in n" id="${s}${j}n" data-k="${s}${j}n" placeholder="Note: swap, pain, anything unusual"><label class="cf ck"><input type="checkbox" id="${s}${j}cb" onchange="ckc(this,'${s}${j}cf')"> Keep this change next week</label><input type="hidden" id="${s}${j}cf" data-k="${s}${j}cf"></div></div>`});
+h+=`<button class="btn" onclick="saveW('${s}')">Save to Files</button><div class="msg" id="${s}exm">Saves the whole week so far as one export file.</div></section>`});
+['Sat','Sun'].forEach((Dy,i)=>{const k='d'+Dy;h+=`<section class="p" id="p${6+i}"><h2>${Dy}: readiness</h2><div class="card"><div class="t">1 = worst, 5 = best. Soreness: 5 = very sore.</div>${rgrid(k)}<label style="margin-top:8px">Zone 2 session (min)${num(k+'z','numeric')}</label><label style="margin-top:8px">Note<input class="in n" id="${k}n" data-k="${k}n" placeholder="Anything unusual: sleep, child, work, illness"></label></div></section>`});
+document.getElementById('app').innerHTML=h;
+document.getElementById('nav').innerHTML=['Week'].concat(D.map(d=>d[1]),['Sat','Sun']).map((t,i)=>`<button data-t="${i}">${t}</button>`).join('');
+document.querySelectorAll('[data-k]').forEach(e=>{if(st[e.dataset.k]!=null)e.value=st[e.dataset.k]});
+function put(id,v,a){const el=document.getElementById(id);if(el)el.value=v;st[id]=v;if(a)st['a'+id]=1;else delete st['a'+id]}
+function dstr(i){const w=V('wks');if(!w)return null;const a=new Date(w+'T00:00:00');a.setDate(a.getDate()+i);return ymd(a)}
+function offDay(){const w=V('wks');if(!w)return 0;const a=new Date(w+'T00:00:00'),t=new Date();t.setHours(0,0,0,0);return Math.round((t-a)/864e5)}
+function chkWks(){const el=document.getElementById('wkw'),w=V('wks');if(!el)return;if(!w){el.textContent='';return}const d=new Date(w+'T00:00:00');el.textContent=d.getDay()===1?'':'That date is a '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]+'. A week starts on a Monday, so every date in this week will be off. Pick the Monday.'}
+if(!V('wks')){const t=new Date(),dw=(t.getDay()+6)%7;t.setDate(t.getDate()+(dw>=5?7-dw:-dw));put('wks',ymd(t))}
+sv();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const has=p=>Object.keys(st).some(k=>k.startsWith(p)&&st[k]!==''&&st[k]!=null);
+const hasData=d=>has(d[0])||has('d'+d[1]);
+function sug(s){const Dy='d'+dayOf(s),sl=parseFloat(V(Dy+'s')),r=+V(Dy+'r'),o=+V(Dy+'o'),m=+V(Dy+'m'),p=pn(V(s+'rp'));
+if(!sl&&!r&&!o&&!m&&!p)return{t:'Fill in readiness to get a suggestion.',c:''};
+const x=(sl&&sl<5?2:sl&&sl<6?1:0)+(r&&r<=2?2:r==3?1:0)+(o>=4?1:0)+(m&&m<=2?1:0)+(p?1:0);
+return x>=4?{t:'Poor: 3-4 key lifts, 1-2 sets each, no failure.'+(s=='wed'?' Consider dropping today.':''),c:'bad'}:x>=2?{t:'Average: keep the structure, trim accessories, about 2 RIR.',c:'mid'}:{t:'Good: run the plan as written, add nothing extra.',c:'ok'}}
+function flag(s,j,e){if(/^Myo-rep/.test(e[0]))return false;const top=+e[2].split('-').pop();for(let k=0;k<e[1];k++){if(!V(s+j+'l'+k)||+V(s+j+'r'+k)<top||V(s+j+'i'+k)==='')return false}return true}
+function setStat(d){const tot=d[3].reduce((a,e)=>a+e[1],0);let n=0;d[3].forEach((e,j)=>{for(let k=0;k<e[1];k++)if(V(d[0]+j+'l'+k)!==''&&V(d[0]+j+'r'+k)!==''&&V(d[0]+j+'i'+k)!=='')n++});return[n,tot]}
+function fnv(t){let x=2166136261;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)}return(x>>>0).toString(16).padStart(8,'0')}
+function body(meta,rows){const m=JSON.stringify(meta);return m.slice(0,-1)+(rows.length?',"rows":[\n'+rows.map(r=>JSON.stringify(r)).join(',\n')+'\n]}':',"rows":[]}')}
+function pack(kind,meta,rows){const b=body(meta,rows);return 'TRK1 '+kind+' week'+W+' hash:'+fnv(b)+'\n'+b+'\nEND'}
+function build(s){const d=D.find(x=>x[0]==s),Dy='d'+d[1],tier={ok:'good',mid:'average',bad:'poor'}[sug(s).c]||null;
+const meta={v:1,tv:TV,pv:PV,kind:'session',week:W,day:s,title:d[2],date:V(s+'dt')||null,min:nv(V(s+'du')),status:V(s+'st')||null,ready:{sleep_h:nv(V(Dy+'s')),sleep_q:nv(V(Dy+'q')),rested:nv(V(Dy+'r')),sore:nv(V(Dy+'o')),mot:nv(V(Dy+'m')),act_min:nv(V(Dy+'a')),pain:pn(V(s+'rp'))||null,tier:tier},notes:NOTE};
+const rows=d[3].map((e,j)=>{const set=[];for(let k=0;k<e[1];k++)set.push([nv(V(s+j+'l'+k)),nv(V(s+j+'r'+k)),nv(V(s+j+'i'+k))]);return{id:s+j,n:e[0],u:unit(e[0]),t:[e[1],e[2],e[3]],s:set,ts:Array.from({length:e[1]},(_,k)=>st['ts'+s+j+'s'+k]||null),add:flag(s,j,e),note:V(s+j+'n')||null,keep:V(s+j+'cf')==='Yes'}});
+return[meta,rows]}
+function drows(){const rows=[],F=['sleep_h','sleep_q','rested','sore','mot','act_min','z2_min','note'];DAYS.forEach((Dy,i)=>{const k='d'+Dy,r={day:Dy,date:dstr(i),sleep_h:nv(V(k+'s')),sleep_q:nv(V(k+'q')),rested:nv(V(k+'r')),sore:nv(V(k+'o')),mot:nv(V(k+'m')),act_min:nv(V(k+'a')),z2_min:nv(V(k+'z')),note:V(k+'n')||null};if(F.some(f=>r[f]!==null))rows.push(r)});return rows}
+const WK=['wcc','wcm','wce','wcb','wcn','wct'];const hasWeekly=()=>WK.some(k=>V(k)!=='');
+const wmeta=()=>({v:1,tv:TV,pv:PV,kind:'weekly',week:W,start:V('wks')||null,calm:nv(V('wcc')),mood:nv(V('wcm')),energy:nv(V('wce')),body:nv(V('wcb')),nights:nv(V('wcn')),note:V('wct')||null});
+const dmeta=()=>({v:1,tv:TV,pv:PV,kind:'daily',week:W,start:V('wks')||null});
+function weekText(){const act=D.filter(hasData),man={v:1,tv:TV,pv:PV,kind:'manifest',week:W,start:V('wks')||null,sessions:act.map(d=>d[0]),days:drows().map(r=>r.day),weekly:hasWeekly()};
+return [pack('manifest',man,[])].concat(act.map(d=>{const[m,r]=build(d[0]);return pack('session',m,r)}),hasWeekly()?[pack('weekly',wmeta(),[])]:[],[pack('daily',dmeta(),drows())]).join('\n\n')}
+function expState(s){const d=D.find(x=>x[0]==s);if(!hasData(d))return'none';const x=st['xs'+s];if(!x)return'new';const[m,r]=build(s);return x===fnv(body(m,r))?'ok':'chg'}
+function wkHTML(){const off=offDay();
+let t='<div class="card"><h3>Readiness</h3><table><tr><th></th><th>Sleep</th><th>Qual</th><th>Rest</th><th>Sore</th><th>Mot</th><th>Min</th></tr>';
+DAYS.forEach((Dy,i)=>{t+='<tr><td>'+Dy+'</td>';['s','q','r','o','m','a'].forEach(f=>{const v=V('d'+Dy+f);t+=v!==''?'<td>'+v+'</td>':(f!='a'&&i<=off?'<td class="mx">–</td>':'<td class="up">·</td>')});t+='</tr>'});
+const av=f=>{const a=DAYS.map(Dy=>parseFloat(V('d'+Dy+f))).filter(x=>!isNaN(x));return a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'–'};
+const sm=f=>DAYS.reduce((x,Dy)=>x+(parseFloat(V('d'+Dy+f))||0),0);
+t+='</table><div class="t" style="margin-top:8px">Red dash = not filled yet. Min = walk or cardio minutes.</div><div class="t">Averages: sleep '+av('s')+' h, quality '+av('q')+', rested '+av('r')+', soreness '+av('o')+', motivation '+av('m')+'. Activity '+sm('a')+' min, Zone 2 '+sm('z')+' min.</div></div>';
+let L='';
+DAYS.forEach((Dy,i)=>{if(i>off)return;const iss=[];let tag='';
+const mf=FIELDS.filter(f=>V('d'+Dy+f[0])==='').map(f=>f[1]);if(mf.length)iss.push(mf.length==FIELDS.length?'no readiness':'readiness: '+mf.join(', '));
+const d=D.find(x=>x[1]==Dy);
+if(d){const s=d[0],stt=V(s+'st'),sc=setStat(d),es=expState(s);
+if(stt!=='Skipped'){if(sc[0]<sc[1])iss.push(sc[0]>0?sc[0]+'/'+sc[1]+' sets':'no sets');if(!stt&&(sc[0]>0||i<off))iss.push('status not set')}
+if(stt&&(es==='new'||es==='chg'))iss.push(es==='chg'?'changed since export':'not exported');
+if(!iss.length&&es==='ok')tag=', exported'}
+L+='<div class="ln"><b>'+Dy+'</b>'+(iss.length?'<span class="bd">'+iss.join('; ')+'</span>':'<span class="gd">complete'+tag+'</span>')+'</div>'});
+if(off>=5&&!hasWeekly())L+='<div class="ln"><b>Week</b><span class="bd">check-in not filled</span></div>';
+t+='<div class="card"><h3>Still to fill</h3>'+(L||'<div class="t">Nothing due yet.</div>')+'</div>';
+return t}
+function xstat(){const w=st['xw'];return 'Week export: '+(!w?'not copied yet':w===fnv(weekText())?'up to date':'changed since last copy')+'.'}
+function bar(){const n=D.filter(d=>V(d[0]+'st')&&['new','chg'].includes(expState(d[0]))).length;
+document.getElementById('sav').textContent=!svOK?'Not saving on this phone. Export after every session.':lastSave?'Autosaved '+tm(lastSave):'Loaded';
+const w=document.getElementById('warn');w.textContent=!svOK?'Storage blocked':n?n+' not exported':'';w.className=!svOK?'bad':'';w.onclick=()=>show(0)}
+function refresh(){D.forEach(d=>{const s=d[0],r=sug(s),e=document.getElementById(s+'sg');e.textContent=r.t;e.className='sug '+r.c;
+document.getElementById(s+'bt').textContent=st['t0'+s]?'Session timer running':'Start session timer';
+d[3].forEach((x,j)=>{document.getElementById(s+j+'f').classList.toggle('on',flag(s,j,x));let ok=1;for(let k=0;k<x[1];k++)if(!V(s+j+'r'+k)||V(s+j+'i'+k)==='')ok=0;document.getElementById(s+j+'c').classList.toggle('done',!!ok)})});
+document.querySelectorAll('.rb').forEach(rb=>{const v=V(rb.dataset.f);rb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==v&&v!==''))});
+document.querySelectorAll('.in').forEach(e=>e.classList.toggle('f',e.value!==''));
+D.forEach(d=>{const s=d[0];d[3].forEach((x,j)=>{const nt=document.getElementById(s+j+'nt'),nb=document.getElementById(s+j+'nb'),cb=document.getElementById(s+j+'cb');if(V(s+j+'n')!=='')nt.dataset.o='1';nt.classList.toggle('on',nt.dataset.o==='1');nb.style.display=nt.dataset.o==='1'?'none':'block';cb.checked=V(s+j+'cf')==='Yes'})});
+document.querySelectorAll('nav button').forEach((b,i)=>{let g='';if(i>=1&&i<=5){const es=expState(D[i-1][0]);g=es==='ok'?'ok':es==='none'?'':'p'}else if(i>5)g=has('d'+DAYS[i-1])?'ok':'';b.dataset.s=g});
+bar();if(cur==0){document.getElementById('wk').innerHTML=wkHTML();document.getElementById('xst').textContent=xstat()}}
+function tn(id){const nt=document.getElementById(id+'nt');nt.dataset.o='1';refresh();document.getElementById(id+'n').focus()}
+function ckc(el,id){const v=el.checked?'Yes':'';document.getElementById(id).value=v;st[id]=v;sv();refresh()}
+function markAll(){D.filter(hasData).forEach(d=>{const[m,r]=build(d[0]);st['xs'+d[0]]=fnv(body(m,r))})}
+function finish(s){if(st['t0'+s]){if(!V(s+'du'))put(s+'du',String(Math.round((Date.now()-st['t0'+s])/60000)));delete st['t0'+s]}}
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;st[k]=t.value;
+const m=/^([a-z]{3}\d+)l(\d+)$/.exec(t.id);
+if(m&&t.value){delete st['a'+t.id];for(let n=+m[2]+1;;n++){const id=m[1]+'l'+n,el=document.getElementById(id);if(!el)break;if(!el.value||st['a'+id])put(id,t.value,1);else break}}
+const ms=/^([a-z]{3})st$/.exec(t.id);if(ms&&t.value)finish(ms[1]);
+const md=/^([a-z]{3})\d+[lrin]/.exec(t.id)||/^([a-z]{3})(du|st|rp)$/.exec(t.id);if(md&&DAYS.map(x=>x.toLowerCase()).includes(md[1])&&!V(md[1]+'dt')&&t.value){const x=dstr(DAYS.findIndex(y=>y.toLowerCase()==md[1]));if(x)put(md[1]+'dt',x)}
+const mt=/^([a-z]{3}\d+)[lri](\d+)$/.exec(t.id);if(mt){const pre=mt[1],k2=mt[2],dn=V(pre+'l'+k2)!==''&&V(pre+'r'+k2)!==''&&V(pre+'i'+k2)!=='';if(dn){if(!st['ts'+pre+'s'+k2])st['ts'+pre+'s'+k2]=Date.now()}else delete st['ts'+pre+'s'+k2]}
+chkWks();sv();refresh()});
+document.addEventListener('click',e=>{const b=e.target.closest('.rb button');if(!b)return;const i=document.getElementById(b.parentNode.dataset.f);i.value=i.value===b.dataset.v?'':b.dataset.v;i.dispatchEvent(new Event('input',{bubbles:true}))});
+function t0(s){if(!st['t0'+s]){st['t0'+s]=Date.now();if(!V(s+'dt')){const x=dstr(DAYS.indexOf(dayOf(s)));if(x)put(s+'dt',x)}sv();refresh()}}
+function tick(){const a=document.querySelector('.p.on'),c=document.getElementById('clk'),s=a&&a.dataset.s;if(!s||!st['t0'+s]){c.style.display='none';return}
+const m=(Date.now()-st['t0'+s])/60000,mm=Math.floor(m);c.textContent=mm+':'+String(Math.floor((m-mm)*60)).padStart(2,'0')+' / 60:00';c.style.display='block';c.className=m>=60?'bad':m>=50?'mid':''}
+setInterval(tick,1000);
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+function show(i){cur=i;document.querySelectorAll('.p').forEach((p,j)=>p.classList.toggle('on',i==j));document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',i==j));window.scrollTo(0,0);tick();refresh()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(+b.dataset.t));
+function cp(o,m){o.style.display='block';const M=document.getElementById(m),done=()=>M.textContent='Copied. Paste it into the chat with Claude.',
+fb=()=>{o.focus();o.select();o.setSelectionRange(0,99999);try{document.execCommand('copy')?done():M.textContent='Press and hold the text, then Select All and Copy.'}catch(x){M.textContent='Press and hold the text, then Select All and Copy.'}};
+try{navigator.clipboard.writeText(o.value).then(done,fb)}catch(x){fb()}}
+function exW(){const t=weekText();st['xw']=fnv(t);markAll();sv();const o=document.getElementById('wex');o.value=t;cp(o,'wexm');refresh()}
+async function shareFile(name,text,type,mid){const M=document.getElementById(mid||'svm'),f=new File([text],name,{type});
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});M.textContent='Shared. Choose Save to Files.';return true}}catch(e){if(e&&e.name==='AbortError'){M.textContent='Cancelled.';return false}}
+try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();M.textContent='File downloaded.';return true}catch(e){M.textContent='Could not save a file here. Use Copy week export on the Week tab.';return false}}
+const p2=n=>String(n).padStart(2,'0');
+function fname(){const n=new Date();return 'Log week of '+(V('wks')||ymd(n)).replace(/-/g,'.')+' export '+p2(n.getHours())+p2(n.getMinutes())+'.txt'}
+async function saveW(s){const mid=s?s+'exm':'svm',M=document.getElementById(mid);
+if(s){const d=D.find(x=>x[0]==s);if(!hasData(d)){M.textContent='Nothing is logged for this day yet, so there is nothing to save.';return}finish(s);if(!V(s+'dt')){const x=dstr(DAYS.indexOf(dayOf(s)));if(x)put(s+'dt',x)}sv()}
+else if(!D.some(hasData)&&!has('d')&&!has('wc')){M.textContent='Nothing is logged yet, so there is nothing to save.';return}
+const t=weekText();if(await shareFile(fname(),t,'text/plain',mid)){st['xw']=fnv(t);markAll();sv();refresh()}}
+function parseExport(text){text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');const re=/^TRK1 (\w+) week(\d+) hash:([0-9a-f]{8})$/gm;let m,n={},wk=null;const H=[];
+while((m=re.exec(text)))H.push({k:m[1],w:+m[2],h:m[3],e:re.lastIndex});
+if(!H.length)throw new Error('no export blocks found');
+const S=(k,v)=>{if(v!==null&&v!==undefined&&v!=='')n[k]=String(v)};
+H.forEach(hd=>{const end=text.indexOf('\nEND',hd.e);if(end<0)throw new Error('a block is cut short');const bd=text.slice(hd.e+1,end);if(fnv(bd)!==hd.h)throw new Error('a block failed its check code');const o=JSON.parse(bd);if(wk===null)wk=hd.w;else if(wk!==hd.w)throw new Error('this file mixes weeks');
+if(o.start)n.wks=o.start;
+if(hd.k==='session'){const s=o.day,d=D.find(x=>x[0]==s);if(!d)return;const Dy=d[1],rd=o.ready||{};
+S(s+'dt',o.date);S(s+'du',o.min);S(s+'st',o.status);S(s+'rp',rd.pain);
+[['s','sleep_h'],['q','sleep_q'],['r','rested'],['o','sore'],['m','mot'],['a','act_min']].forEach(x=>S('d'+Dy+x[0],rd[x[1]]));
+(o.rows||[]).forEach(r=>{(r.s||[]).forEach((x,k)=>{S(r.id+'l'+k,x[0]);S(r.id+'r'+k,x[1]);S(r.id+'i'+k,x[2])});(r.ts||[]).forEach((x,k)=>{if(x)n['ts'+r.id+'s'+k]=x});S(r.id+'n',r.note);if(r.keep)n[r.id+'cf']='Yes'})}
+else if(hd.k==='weekly'){S('wcc',o.calm);S('wcm',o.mood);S('wce',o.energy);S('wcb',o.body);S('wcn',o.nights);S('wct',o.note)}
+else if(hd.k==='daily'){(o.rows||[]).forEach(r=>{[['s','sleep_h'],['q','sleep_q'],['r','rested'],['o','sore'],['m','mot'],['a','act_min'],['z','z2_min'],['n','note']].forEach(x=>S('d'+r.day+x[0],r[x[1]]))})}});
+return {w:wk,n:n}}
+function ask(msg,okTxt,noTxt,cb,danger){const o=document.createElement('div');o.id='askbox';o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px';
+const c=document.createElement('div');c.style.cssText='background:#fff;color:#111;border-radius:14px;padding:18px;max-width:420px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3)';
+const p=document.createElement('div');p.style.cssText='white-space:pre-wrap;font-size:16px;line-height:1.4;margin-bottom:14px';p.textContent=msg;c.appendChild(p);
+const mk=(t,yes)=>{const b=document.createElement('button');b.type='button';b.className='btn'+(yes&&danger?' dng':'');b.style.cssText='width:100%;margin-top:8px;min-height:46px';b.textContent=t;b.onclick=()=>{o.remove();cb(yes)};return b};
+c.appendChild(mk(okTxt,true));c.appendChild(mk(noTxt,false));o.appendChild(c);document.body.appendChild(o)}
+function restore(f){if(!f)return;const r=new FileReader();r.onload=()=>{const M=document.getElementById('svm');try{const tx=r.result;let ns,wn=W;if(tx.trim().charAt(0)=='{'){const o=JSON.parse(tx);if(!o.state)throw new Error('not a valid file');ns=o.state}else{const x=parseExport(tx);ns=x.n;wn=x.w}
+const exists=!!LS.get('trk_v8_w'+wn)&&Object.keys(wn==W?st:{}).some(k=>k!=='wks'&&/^(mon|tue|wed|thu|fri|d[A-Z]|wc)/.test(k)&&st[k]!==''&&st[k]!=null);
+const go=()=>{if(!ns.wks)ns.wks=ymd(new Date());LS.set('trk_v8_w'+wn,JSON.stringify(ns));LS.set('trk_v8_cur',String(wn));location.reload()};
+if(exists){ask('Replace what is on this page for week '+wn+' with the contents of this file?','Replace','Cancel',y=>{if(y)go()},true);return}
+go()}catch(e){M.textContent='Could not restore: '+(e&&e.message?e.message:'not a valid file')}};r.readAsText(f)}
+function loadPlan(f){if(!f)return;const r=new FileReader();r.onload=()=>{const M=document.getElementById('pfm');try{const o=JSON.parse(r.result);if(o.trkplan!==1||!(o.week>0)||!o.start)throw new Error('not a plan file');
+const kk='trk_v8_w'+o.week;let cur={};try{cur=JSON.parse(LS.get(kk)||'{}')||{}}catch(e){cur={}}
+const entered=Object.keys(cur).some(x=>x!=='wks'&&x!=='awks'&&cur[x]!==''&&cur[x]!=null);
+const isMon=x=>{const d=new Date(x+'T00:00:00');return d.getDay()===1};
+const fin=()=>{if(!entered){cur.wks=o.start;delete cur.awks}else if(!cur.wks)cur.wks=o.start;
+LS.set(kk,JSON.stringify(cur));LS.set('trk_v8_plan'+o.week,JSON.stringify(o));LS.set('trk_v8_cur',String(o.week));location.reload()};
+if(cur.wks&&cur.wks!==o.start&&entered&&!isMon(cur.wks)&&isMon(o.start)){ask('Week '+o.week+' starts on '+cur.wks+', which is not a Monday. The plan says Monday '+o.start+'.\n\nChange the week start to '+o.start+'? (daily-row dates will follow; session dates you already entered stay as they are.)','Change week start','Leave it',y=>{if(y)cur.wks=o.start;delete cur.awks;fin()});return}
+if(cur.wks&&cur.wks!==o.start&&entered){ask('Week '+o.week+' already has entries that start Monday '+cur.wks+', but this plan starts Monday '+o.start+'.\n\nLoad the plan and keep the entries\' dates as they are?','Load plan','Stop',y=>{if(y)fin()});return}
+fin()}catch(e){M.textContent='Could not load plan: '+(e&&e.message?e.message:'invalid file')}};r.readAsText(f)}
+function reset(){ask('Erase everything entered for week '+W+'? Save an export first. This cannot be undone.','Erase week '+W,'Keep my entries',y=>{if(y){try{localStorage.removeItem(K)}catch(e){}st={};location.reload()}},true)}
+chkWks();const o0=offDay();show(o0>6?0:1+Math.max(0,o0));
+</script></body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "Training Log",
+  "short_name": "Training",
+  "description": "Workout tracker that saves weekly exports to your own Files folder.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f3f0",
+  "theme_color": "#17497f",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
