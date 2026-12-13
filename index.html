@@ -34,6 +34,7 @@ input[type=date].in{-webkit-appearance:none;appearance:none;max-width:100%;line-
 .g2>label,.card{min-width:0}
 .ss{display:inline-block;background:var(--ac);color:var(--bg);border-radius:5px;font-size:12px;padding:1px 6px;vertical-align:2px}
 .fl{display:none;margin-top:6px;font-weight:600;color:var(--ok)}.fl.on{display:block}
+.inv{display:block;font-style:normal;font-size:12px;font-weight:500;color:var(--mut)}.opt{opacity:.85}.how{font-size:14px;color:var(--mut);line-height:1.45}.how b{color:var(--fg)}
 .sug{margin-top:10px;padding:8px 10px;border-radius:6px;border-left:5px solid var(--ln);background:var(--bg);font-weight:600;font-size:15px;color:var(--mut)}
 .sug.ok,.sug.mid,.sug.bad{color:var(--fg)}.sug.ok{border-left-color:var(--ok)}.sug.mid{border-left-color:var(--warn)}.sug.bad{border-left-color:var(--bad)}
 .btn{width:100%;height:52px;border:0;border-radius:10px;background:var(--ac);color:var(--bg);font-size:18px;font-weight:600;margin-top:8px}
@@ -66,7 +67,7 @@ td.mx{color:var(--bad);font-weight:700}td.up{color:var(--mut)}
 <div id="app"></div><div id="clk"></div>
 <script>
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}}};
-const W=parseInt(LS.get('trk_v8_cur'))||1,PV="p1",TV=8;
+const W=parseInt(LS.get('trk_v8_cur'))||1,PV="p1",TV=9;
 let PLAN=null;try{PLAN=JSON.parse(LS.get('trk_v8_plan'+W)||'null')}catch(e){}
 const unit=n=>/dumbbell|split squat/i.test(n)?"lb/hand":"lb";
 const PREV=(PLAN&&PLAN.prev)||{}; // from the weekly plan file: {'mon0':{last:'155x10@2 ...',aim:'...'}}
@@ -79,7 +80,7 @@ const D0=[
 ];
 const D=(PLAN&&Array.isArray(PLAN.D)&&PLAN.D.length?PLAN.D:D0);
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-const FIELDS=[['s','sleep hours'],['q','sleep quality'],['r','rested'],['o','soreness'],['m','motivation']];
+const FIELDS=[['q','sleep quality'],['r','rested'],['o','soreness'],['x','stress'],['m','motivation']];
 const NOTE='sets are [load,reps,rir]; null = blank; rir 3 means 3 or more; load in lb; dumbbell and split squat loads are per hand';
 const K='trk_v8_w'+W;
 let st={},svOK=true,lastSave=0,cur=0;
@@ -94,10 +95,10 @@ const tm=ms=>new Date(ms).toLocaleString([],{weekday:'short',hour:'numeric',minu
 function storedWeeks(){const a=[];try{for(let i=0;i<localStorage.length;i++){const m=/^trk_v8_w(\d+)$/.exec(localStorage.key(i));if(m)a.push(+m[1])}}catch(e){}if(a.indexOf(W)<0)a.push(W);return a.sort((x,y)=>x-y)}
 const sel=(id,k,o)=>`<select class="in" id="${id}" data-k="${k||id}"><option></option>${(o||[1,2,3,4,5]).map(n=>`<option>${n}</option>`).join('')}</select>`;
 const num=(id,m,k)=>`<input class="in" id="${id}" data-k="${k||id}" inputmode="${m||'decimal'}">`;
-const rgrid=Dy=>`<div class="g2"><label>Sleep last night (h)${num(Dy+'s')}</label><label>Sleep quality${sel(Dy+'q')}</label><label>Rested${sel(Dy+'r')}</label><label>Soreness${sel(Dy+'o')}</label><label>Motivation${sel(Dy+'m')}</label><label>Walk / cardio (min)${num(Dy+'a','numeric')}</label></div>`;
+const rgrid=Dy=>`<div class="g2"><label>Sleep quality${sel(Dy+'q')}</label><label>Rested${sel(Dy+'r')}</label><label>Soreness <i class="inv">5 = very sore</i>${sel(Dy+'o')}</label><label>Stress <i class="inv">5 = very stressed</i>${sel(Dy+'x')}</label><label>Motivation${sel(Dy+'m')}</label><label>Walk / cardio (min)${num(Dy+'a','numeric')}</label><label class="opt" style="grid-column:1/-1">Sleep hours <i class="inv">only if your Watch missed last night</i>${num(Dy+'s')}</label></div>`;
 let h=`<section class="p" id="p0"><h2>Week ${W} summary</h2>${PLAN?'':`<div class="card" style="border-left:5px solid var(--warn)"><b>No plan loaded for week ${W}.</b><div class="t" style="margin:4px 0 0">Tap Load plan file below and pick this week's plan file from your Training Log folder. Until then the built-in week 1 program is shown with no Last or Aim lines.</div></div>`}${PLAN&&PLAN.note?`<div class="card"><div class="t" style="margin:0"><b>Plan note:</b> ${PLAN.note}</div></div>`:''}<div class="card"><label>Week starts (Monday)<input type="date" class="in" id="wks" data-k="wks"></label><div class="msg" id="wkw" style="color:#b3261e;font-weight:600"></div>
 <div class="g2" style="margin-top:8px"><label>Viewing week<select class="in" id="wsel" onchange="LS.set('trk_v8_cur',this.value);location.reload()">${storedWeeks().map(w=>`<option${w==W?' selected':''}>${w}</option>`).join('')}</select></label><label>New plan<button class="btn alt" style="margin:3px 0 0;height:46px;font-size:16px" onclick="document.getElementById('pf').click()">Load plan file</button></label></div><input type="file" id="pf" accept=".json,application/json" style="display:none" onchange="loadPlan(this.files[0])"><div class="msg" id="pfm"></div></div><div id="wk"></div>
-<div class="card"><h3>Weekly check-in</h3><div class="t">Once a week, ideally Saturday or Sunday. 1 = worst, 5 = best.</div><div class="g2"><label>Mental load (5 = calm)${sel('wcc')}</label><label>Mood${sel('wcm')}</label><label>Energy${sel('wce')}</label><label>Body (aches, fatigue)${sel('wcb')}</label><label>Nights woken by the baby${sel('wcn',null,[0,1,2,3,4,5,6,7])}</label></div><label style="margin-top:8px">Anything worth knowing<input class="in n" id="wct" data-k="wct" placeholder="Stress, illness, travel, wins"></label></div>
+<div class="card"><h3>Weekly check-in</h3><div class="t">Saturday or Sunday morning: after the bathroom, before food or training. Same day, same tape, same spots every week.</div><div class="g2"><label>Bodyweight (kg)${num('wbw')}</label><label>Mood this week <i class="inv">1 = worst, 5 = best</i>${sel('wcm')}</label><label>Left arm (cm)${num('wma')}</label><label>Chest (cm)${num('wmc')}</label><label>Waist (cm)${num('wmw')}</label><label>Left thigh (cm)${num('wmt')}</label></div><details><summary>How to measure</summary><div class="how"><b>Arm:</b> left, flexed, around the biggest point.<br><b>Chest:</b> around the nipple line, arms down, after a normal breath out.<br><b>Waist:</b> around the navel, relaxed, after a normal breath out.<br><b>Thigh:</b> left, standing, halfway between the hip crease and the top of the kneecap.<br>Tape snug on the skin, not pressing in. Skip a field rather than guess.</div></details><label style="margin-top:8px">Anything worth knowing<input class="in n" id="wct" data-k="wct" placeholder="Illness, travel, a rough week, wins"></label></div>
 <div class="card"><h3>Save and send</h3><div class="t">Save the export into your Training Log folder in Files. It always contains the whole week, so you only need one save at the end of each workout. Copy it into the chat only if you want me to read it right away.</div>
 <button class="btn" onclick="saveW()">Save export to Files</button>
 <button class="btn alt" onclick="exW()">Copy week export</button><textarea id="wex" readonly></textarea><div class="msg" id="wexm"></div>
@@ -106,18 +107,18 @@ let h=`<section class="p" id="p0"><h2>Week ${W} summary</h2>${PLAN?'':`<div clas
 <div class="t">Restore reads an export file you saved earlier and refills this page. Use it if the page ever opens empty.</div>
 <button class="btn alt" onclick="document.getElementById('rf').click()">Restore from a saved export</button><input type="file" id="rf" accept=".txt,.json,text/plain,application/json" style="display:none" onchange="restore(this.files[0])">
 <button class="btn dng" style="margin-top:14px" onclick="reset()">Erase this week's entries</button></details></div>
-<div class="t" style="padding:0 4px">Tab dots: amber = entries not exported yet, green = exported. Tracker build 8.1 (web app 1.0).</div></section>`;
+<div class="t" style="padding:0 4px">Tab dots: amber = entries not exported yet, green = exported. Tracker build 9.0 (web app 1.1).</div></section>`;
 D.forEach((d,i)=>{const s=d[0],Dy='d'+d[1];
 h+=`<section class="p" id="p${i+1}" data-s="${s}"><h2>${d[1]}: ${d[2]}</h2><div class="t" style="padding:0 2px">Matching letters (A1/A2) are a superset: alternate sets, rest after the pair.</div>
-<div class="card"><div class="g2"><label>Date<input type="date" class="in" id="${s}dt" data-k="${s}dt"></label><label>Duration (min)${num(s+'du','numeric')}</label><label style="grid-column:1/-1">Session status${sel(s+'st',null,['Done','Partial','Skipped'])}</label></div>
-<h3 style="margin-top:12px">Readiness (answer first)</h3><div class="t">1 = worst, 5 = best. Soreness: 5 = very sore.</div>${rgrid(Dy)}
+<div class="card"><label>Date<input type="date" class="in" id="${s}dt" data-k="${s}dt"></label>
+<h3 style="margin-top:12px">Readiness (answer first)</h3><div class="t">1 = worst, 5 = best, except where marked.</div>${rgrid(Dy)}
 <label style="margin-top:8px">Pain or niggles (blank if none)<input class="in n" id="${s}rp" data-k="${s}rp"></label><div class="sug" id="${s}sg"></div>
 <button class="btn alt" id="${s}bt" onclick="t0('${s}')">Start session timer</button></div>`;
 d[3].forEach((e,j)=>{h+=`<div class="card cd" id="${s}${j}c"><div class="nm">${e[4]?`<span class="ss">${e[4]}</span> `:''}${e[0]}</div><div class="chips"><div class="chip"><b>${e[1]}</b><i>sets</i></div><div class="chip"><b${e[2].length>7?' style="font-size:15px;padding:4px 0"':''}>${e[2]}</b><i>reps</i></div><div class="chip rr"><b>${e[3]}</b><i>target RIR</i></div></div>${e[5]?`<div class="last">${e[5]}</div>`:''}${PREV[s+j]&&PREV[s+j].last?`<div class="last">Last: ${PREV[s+j].last}</div>`:''}${PREV[s+j]&&PREV[s+j].aim?`<div class="aim">Aim: ${PREV[s+j].aim}</div>`:''}<div class="r"><b>Set</b><b>Load (${unit(e[0])})</b><b>Reps</b><b>RIR</b></div>`;
 for(let k=0;k<e[1];k++){const q=s+j+'i'+k;h+=`<div class="r"><span>${k+1}</span>${num(s+j+'l'+k)}${num(s+j+'r'+k,'numeric')}<div class="rb" data-f="${q}">${[0,1,2,3].map(n=>`<button type="button" data-v="${n}">${n==3?'3+':n}</button>`).join('')}<input type="hidden" id="${q}" data-k="${q}"></div></div>`}
 h+=`<div class="fl" id="${s}${j}f">Top of range on every set: add load next session.</div><button type="button" class="lk" id="${s}${j}nb" onclick="tn('${s}${j}')">+ Note</button><div class="nt" id="${s}${j}nt"><input class="in n" id="${s}${j}n" data-k="${s}${j}n" placeholder="Note: swap, pain, anything unusual"><label class="cf ck"><input type="checkbox" id="${s}${j}cb" onchange="ckc(this,'${s}${j}cf')"> Keep this change next week</label><input type="hidden" id="${s}${j}cf" data-k="${s}${j}cf"></div></div>`});
-h+=`<button class="btn" onclick="saveW('${s}')">Save to Files</button><div class="msg" id="${s}exm">Saves the whole week so far as one export file.</div></section>`});
-['Sat','Sun'].forEach((Dy,i)=>{const k='d'+Dy;h+=`<section class="p" id="p${6+i}"><h2>${Dy}: readiness</h2><div class="card"><div class="t">1 = worst, 5 = best. Soreness: 5 = very sore.</div>${rgrid(k)}<label style="margin-top:8px">Zone 2 session (min)${num(k+'z','numeric')}</label><label style="margin-top:8px">Note<input class="in n" id="${k}n" data-k="${k}n" placeholder="Anything unusual: sleep, child, work, illness"></label></div></section>`});
+h+=`<div class="card"><h3>After the session</h3><div class="g2"><label>Session status${sel(s+'st',null,['Done','Partial','Skipped'])}</label><label>Duration (min) <i class="inv">filled by the timer</i>${num(s+'du','numeric')}</label></div><label style="margin-top:8px">How hard was the whole session? <i class="inv">0 = rest, 5 = hard, 7 = very hard, 10 = maximal. Answer within half an hour.</i>${sel(s+'rpe',null,[0,1,2,3,4,5,6,7,8,9,10])}</label></div><button class="btn" onclick="saveW('${s}')">Save to Files</button><div class="msg" id="${s}exm">Saves the whole week so far as one export file.</div></section>`});
+['Sat','Sun'].forEach((Dy,i)=>{const k='d'+Dy;h+=`<section class="p" id="p${6+i}"><h2>${Dy}: readiness</h2><div class="card"><div class="t">1 = worst, 5 = best, except where marked.</div>${rgrid(k)}<label style="margin-top:8px">Zone 2 session (min)${num(k+'z','numeric')}</label><label style="margin-top:8px">Note<input class="in n" id="${k}n" data-k="${k}n" placeholder="Anything unusual: sleep, child, work, illness"></label></div></section>`});
 document.getElementById('app').innerHTML=h;
 document.getElementById('nav').innerHTML=['Week'].concat(D.map(d=>d[1]),['Sat','Sun']).map((t,i)=>`<button data-t="${i}">${t}</button>`).join('');
 document.querySelectorAll('[data-k]').forEach(e=>{if(st[e.dataset.k]!=null)e.value=st[e.dataset.k]});
@@ -130,9 +131,9 @@ sv();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const has=p=>Object.keys(st).some(k=>k.startsWith(p)&&st[k]!==''&&st[k]!=null);
 const hasData=d=>has(d[0])||has('d'+d[1]);
-function sug(s){const Dy='d'+dayOf(s),sl=parseFloat(V(Dy+'s')),r=+V(Dy+'r'),o=+V(Dy+'o'),m=+V(Dy+'m'),p=pn(V(s+'rp'));
-if(!sl&&!r&&!o&&!m&&!p)return{t:'Fill in readiness to get a suggestion.',c:''};
-const x=(sl&&sl<5?2:sl&&sl<6?1:0)+(r&&r<=2?2:r==3?1:0)+(o>=4?1:0)+(m&&m<=2?1:0)+(p?1:0);
+function sug(s){const Dy='d'+dayOf(s),sl=parseFloat(V(Dy+'s')),q=+V(Dy+'q'),r=+V(Dy+'r'),o=+V(Dy+'o'),sx=+V(Dy+'x'),m=+V(Dy+'m'),p=pn(V(s+'rp'));
+if([q,r,o,sx,m].filter(v=>v).length<3)return{t:'Answer at least three readiness questions for a suggestion.',c:''};
+const x=(sl&&sl<5?2:sl&&sl<6?1:0)+(q&&q<=2?1:0)+(r&&r<=2?2:r==3?1:0)+(o>=4?1:0)+(sx>=4?1:0)+(m&&m<=2?1:0)+(p?1:0);
 return x>=4?{t:'Poor: 3-4 key lifts, 1-2 sets each, no failure.'+(s=='wed'?' Consider dropping today.':''),c:'bad'}:x>=2?{t:'Average: keep the structure, trim accessories, about 2 RIR.',c:'mid'}:{t:'Good: run the plan as written, add nothing extra.',c:'ok'}}
 function flag(s,j,e){if(/^Myo-rep/.test(e[0]))return false;const top=+e[2].split('-').pop();for(let k=0;k<e[1];k++){if(!V(s+j+'l'+k)||+V(s+j+'r'+k)<top||V(s+j+'i'+k)==='')return false}return true}
 function setStat(d){const tot=d[3].reduce((a,e)=>a+e[1],0);let n=0;d[3].forEach((e,j)=>{for(let k=0;k<e[1];k++)if(V(d[0]+j+'l'+k)!==''&&V(d[0]+j+'r'+k)!==''&&V(d[0]+j+'i'+k)!=='')n++});return[n,tot]}
@@ -140,22 +141,22 @@ function fnv(t){let x=2166136261;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);
 function body(meta,rows){const m=JSON.stringify(meta);return m.slice(0,-1)+(rows.length?',"rows":[\n'+rows.map(r=>JSON.stringify(r)).join(',\n')+'\n]}':',"rows":[]}')}
 function pack(kind,meta,rows){const b=body(meta,rows);return 'TRK1 '+kind+' week'+W+' hash:'+fnv(b)+'\n'+b+'\nEND'}
 function build(s){const d=D.find(x=>x[0]==s),Dy='d'+d[1],tier={ok:'good',mid:'average',bad:'poor'}[sug(s).c]||null;
-const meta={v:1,tv:TV,pv:PV,kind:'session',week:W,day:s,title:d[2],date:V(s+'dt')||null,min:nv(V(s+'du')),status:V(s+'st')||null,ready:{sleep_h:nv(V(Dy+'s')),sleep_q:nv(V(Dy+'q')),rested:nv(V(Dy+'r')),sore:nv(V(Dy+'o')),mot:nv(V(Dy+'m')),act_min:nv(V(Dy+'a')),pain:pn(V(s+'rp'))||null,tier:tier},notes:NOTE};
+const meta={v:1,tv:TV,pv:PV,kind:'session',week:W,day:s,title:d[2],date:V(s+'dt')||null,min:nv(V(s+'du')),status:V(s+'st')||null,srpe:nv(V(s+'rpe')),ready:{sleep_h:nv(V(Dy+'s')),sleep_q:nv(V(Dy+'q')),rested:nv(V(Dy+'r')),sore:nv(V(Dy+'o')),stress:nv(V(Dy+'x')),mot:nv(V(Dy+'m')),act_min:nv(V(Dy+'a')),pain:pn(V(s+'rp'))||null,tier:tier},notes:NOTE};
 const rows=d[3].map((e,j)=>{const set=[];for(let k=0;k<e[1];k++)set.push([nv(V(s+j+'l'+k)),nv(V(s+j+'r'+k)),nv(V(s+j+'i'+k))]);return{id:s+j,n:e[0],u:unit(e[0]),t:[e[1],e[2],e[3]],s:set,ts:Array.from({length:e[1]},(_,k)=>st['ts'+s+j+'s'+k]||null),add:flag(s,j,e),note:V(s+j+'n')||null,keep:V(s+j+'cf')==='Yes'}});
 return[meta,rows]}
-function drows(){const rows=[],F=['sleep_h','sleep_q','rested','sore','mot','act_min','z2_min','note'];DAYS.forEach((Dy,i)=>{const k='d'+Dy,r={day:Dy,date:dstr(i),sleep_h:nv(V(k+'s')),sleep_q:nv(V(k+'q')),rested:nv(V(k+'r')),sore:nv(V(k+'o')),mot:nv(V(k+'m')),act_min:nv(V(k+'a')),z2_min:nv(V(k+'z')),note:V(k+'n')||null};if(F.some(f=>r[f]!==null))rows.push(r)});return rows}
-const WK=['wcc','wcm','wce','wcb','wcn','wct'];const hasWeekly=()=>WK.some(k=>V(k)!=='');
-const wmeta=()=>({v:1,tv:TV,pv:PV,kind:'weekly',week:W,start:V('wks')||null,calm:nv(V('wcc')),mood:nv(V('wcm')),energy:nv(V('wce')),body:nv(V('wcb')),nights:nv(V('wcn')),note:V('wct')||null});
+function drows(){const rows=[],F=['sleep_h','sleep_q','rested','sore','stress','mot','act_min','z2_min','note'];DAYS.forEach((Dy,i)=>{const k='d'+Dy,r={day:Dy,date:dstr(i),sleep_h:nv(V(k+'s')),sleep_q:nv(V(k+'q')),rested:nv(V(k+'r')),sore:nv(V(k+'o')),stress:nv(V(k+'x')),mot:nv(V(k+'m')),act_min:nv(V(k+'a')),z2_min:nv(V(k+'z')),note:V(k+'n')||null};if(F.some(f=>r[f]!==null))rows.push(r)});return rows}
+const WK=['wbw','wma','wmc','wmw','wmt','wcm','wct'];const hasWeekly=()=>WK.some(k=>V(k)!=='');
+const wmeta=()=>({v:1,tv:TV,pv:PV,kind:'weekly',week:W,start:V('wks')||null,mood:nv(V('wcm')),bw_kg:nv(V('wbw')),arm_l_cm:nv(V('wma')),chest_cm:nv(V('wmc')),waist_cm:nv(V('wmw')),thigh_l_cm:nv(V('wmt')),note:V('wct')||null});
 const dmeta=()=>({v:1,tv:TV,pv:PV,kind:'daily',week:W,start:V('wks')||null});
 function weekText(){const act=D.filter(hasData),man={v:1,tv:TV,pv:PV,kind:'manifest',week:W,start:V('wks')||null,sessions:act.map(d=>d[0]),days:drows().map(r=>r.day),weekly:hasWeekly()};
 return [pack('manifest',man,[])].concat(act.map(d=>{const[m,r]=build(d[0]);return pack('session',m,r)}),hasWeekly()?[pack('weekly',wmeta(),[])]:[],[pack('daily',dmeta(),drows())]).join('\n\n')}
 function expState(s){const d=D.find(x=>x[0]==s);if(!hasData(d))return'none';const x=st['xs'+s];if(!x)return'new';const[m,r]=build(s);return x===fnv(body(m,r))?'ok':'chg'}
 function wkHTML(){const off=offDay();
-let t='<div class="card"><h3>Readiness</h3><table><tr><th></th><th>Sleep</th><th>Qual</th><th>Rest</th><th>Sore</th><th>Mot</th><th>Min</th></tr>';
-DAYS.forEach((Dy,i)=>{t+='<tr><td>'+Dy+'</td>';['s','q','r','o','m','a'].forEach(f=>{const v=V('d'+Dy+f);t+=v!==''?'<td>'+v+'</td>':(f!='a'&&i<=off?'<td class="mx">–</td>':'<td class="up">·</td>')});t+='</tr>'});
+let t='<div class="card"><h3>Readiness</h3><table><tr><th></th><th>Qual</th><th>Rest</th><th>Sore</th><th>Strs</th><th>Mot</th><th>Min</th></tr>';
+DAYS.forEach((Dy,i)=>{t+='<tr><td>'+Dy+'</td>';['q','r','o','x','m','a'].forEach(f=>{const v=V('d'+Dy+f);t+=v!==''?'<td>'+v+'</td>':(f!='a'&&i<=off?'<td class="mx">–</td>':'<td class="up">·</td>')});t+='</tr>'});
 const av=f=>{const a=DAYS.map(Dy=>parseFloat(V('d'+Dy+f))).filter(x=>!isNaN(x));return a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'–'};
 const sm=f=>DAYS.reduce((x,Dy)=>x+(parseFloat(V('d'+Dy+f))||0),0);
-t+='</table><div class="t" style="margin-top:8px">Red dash = not filled yet. Min = walk or cardio minutes.</div><div class="t">Averages: sleep '+av('s')+' h, quality '+av('q')+', rested '+av('r')+', soreness '+av('o')+', motivation '+av('m')+'. Activity '+sm('a')+' min, Zone 2 '+sm('z')+' min.</div></div>';
+t+='</table><div class="t" style="margin-top:8px">Red dash = not filled yet. Min = walk or cardio minutes. Sleep hours come from your Watch.</div><div class="t">Averages: quality '+av('q')+', rested '+av('r')+', soreness '+av('o')+', stress '+av('x')+', motivation '+av('m')+'. Activity '+sm('a')+' min, Zone 2 '+sm('z')+' min.</div></div>';
 let L='';
 DAYS.forEach((Dy,i)=>{if(i>off)return;const iss=[];let tag='';
 const mf=FIELDS.filter(f=>V('d'+Dy+f[0])==='').map(f=>f[1]);if(mf.length)iss.push(mf.length==FIELDS.length?'no readiness':'readiness: '+mf.join(', '));
@@ -165,7 +166,7 @@ if(stt!=='Skipped'){if(sc[0]<sc[1])iss.push(sc[0]>0?sc[0]+'/'+sc[1]+' sets':'no 
 if(stt&&(es==='new'||es==='chg'))iss.push(es==='chg'?'changed since export':'not exported');
 if(!iss.length&&es==='ok')tag=', exported'}
 L+='<div class="ln"><b>'+Dy+'</b>'+(iss.length?'<span class="bd">'+iss.join('; ')+'</span>':'<span class="gd">complete'+tag+'</span>')+'</div>'});
-if(off>=5&&!hasWeekly())L+='<div class="ln"><b>Week</b><span class="bd">check-in not filled</span></div>';
+if(off>=5){const mw=[['wbw','weight'],['wma','arm'],['wmc','chest'],['wmw','waist'],['wmt','thigh'],['wcm','mood']].filter(x=>V(x[0])==='').map(x=>x[1]);if(mw.length)L+='<div class="ln"><b>Week</b><span class="bd">'+(mw.length==6?'check-in not filled':'check-in: '+mw.join(', '))+'</span></div>'}
 t+='<div class="card"><h3>Still to fill</h3>'+(L||'<div class="t">Nothing due yet.</div>')+'</div>';
 return t}
 function xstat(){const w=st['xw'];return 'Week export: '+(!w?'not copied yet':w===fnv(weekText())?'up to date':'changed since last copy')+'.'}
@@ -219,11 +220,11 @@ const S=(k,v)=>{if(v!==null&&v!==undefined&&v!=='')n[k]=String(v)};
 H.forEach(hd=>{const end=text.indexOf('\nEND',hd.e);if(end<0)throw new Error('a block is cut short');const bd=text.slice(hd.e+1,end);if(fnv(bd)!==hd.h)throw new Error('a block failed its check code');const o=JSON.parse(bd);if(wk===null)wk=hd.w;else if(wk!==hd.w)throw new Error('this file mixes weeks');
 if(o.start)n.wks=o.start;
 if(hd.k==='session'){const s=o.day,d=D.find(x=>x[0]==s);if(!d)return;const Dy=d[1],rd=o.ready||{};
-S(s+'dt',o.date);S(s+'du',o.min);S(s+'st',o.status);S(s+'rp',rd.pain);
-[['s','sleep_h'],['q','sleep_q'],['r','rested'],['o','sore'],['m','mot'],['a','act_min']].forEach(x=>S('d'+Dy+x[0],rd[x[1]]));
+S(s+'dt',o.date);S(s+'du',o.min);S(s+'st',o.status);S(s+'rp',rd.pain);S(s+'rpe',o.srpe);
+[['s','sleep_h'],['q','sleep_q'],['r','rested'],['o','sore'],['x','stress'],['m','mot'],['a','act_min']].forEach(x=>S('d'+Dy+x[0],rd[x[1]]));
 (o.rows||[]).forEach(r=>{(r.s||[]).forEach((x,k)=>{S(r.id+'l'+k,x[0]);S(r.id+'r'+k,x[1]);S(r.id+'i'+k,x[2])});(r.ts||[]).forEach((x,k)=>{if(x)n['ts'+r.id+'s'+k]=x});S(r.id+'n',r.note);if(r.keep)n[r.id+'cf']='Yes'})}
-else if(hd.k==='weekly'){S('wcc',o.calm);S('wcm',o.mood);S('wce',o.energy);S('wcb',o.body);S('wcn',o.nights);S('wct',o.note)}
-else if(hd.k==='daily'){(o.rows||[]).forEach(r=>{[['s','sleep_h'],['q','sleep_q'],['r','rested'],['o','sore'],['m','mot'],['a','act_min'],['z','z2_min'],['n','note']].forEach(x=>S('d'+r.day+x[0],r[x[1]]))})}});
+else if(hd.k==='weekly'){S('wcm',o.mood);S('wbw',o.bw_kg);S('wma',o.arm_l_cm);S('wmc',o.chest_cm);S('wmw',o.waist_cm);S('wmt',o.thigh_l_cm);S('wct',o.note)}
+else if(hd.k==='daily'){(o.rows||[]).forEach(r=>{[['s','sleep_h'],['q','sleep_q'],['r','rested'],['o','sore'],['x','stress'],['m','mot'],['a','act_min'],['z','z2_min'],['n','note']].forEach(x=>S('d'+r.day+x[0],r[x[1]]))})}});
 return {w:wk,n:n}}
 function ask(msg,okTxt,noTxt,cb,danger){const o=document.createElement('div');o.id='askbox';o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px';
 const c=document.createElement('div');c.style.cssText='background:#fff;color:#111;border-radius:14px;padding:18px;max-width:420px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3)';
