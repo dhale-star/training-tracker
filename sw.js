@@ -3,7 +3,7 @@
 // When offline or slow, open the last copy saved on the phone. Training data lives in the page's own storage and is never touched here.
 const CACHE = 'trk-webapp-1.0';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -14,8 +14,9 @@ self.addEventListener('fetch', e => {
     if (isPage) {
       try {
         const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 2500);
-        const r = await fetch(req, { cache: 'no-store', signal: ctl.signal }); clearTimeout(t);
-        if (r && r.ok) { cache.put('./index.html', r.clone()); return r; }
+        const r = await fetch(req, { cache: 'no-store', signal: ctl.signal });
+        const whole = r && r.ok ? await r.clone().blob() : null; clearTimeout(t); // the limit covers the whole page, not only its start
+        if (whole) { cache.put('./index.html', r.clone()); return r; }
       } catch (err) { /* offline or slow: fall through to the saved copy */ }
       return (await cache.match('./index.html')) || (await cache.match(req)) || Response.error();
     }
