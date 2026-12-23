@@ -11,7 +11,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.35 -apple-system,
 #hd{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding-top:env(safe-area-inset-top,0px)}
 nav{display:flex;gap:3px;padding:6px 6px 4px}
 nav button{flex:1;min-width:0;height:42px;padding:0;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--fg);font-size:13px;font-weight:600}
-nav button{position:relative}nav button::after{content:"";position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;display:none}nav button[data-s=ok]::after{display:block;background:var(--ok)}nav button[data-s=p]::after{display:block;background:var(--warn)}
+nav button{position:relative}nav button::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;display:none}nav button.on::after{box-shadow:0 0 0 2px var(--card)}nav button.td{box-shadow:inset 0 -3px 0 var(--ac)}nav button.on.td{box-shadow:inset 0 -3px 0 var(--bg)}nav button[data-s=ok]::after{display:block;background:var(--ok)}nav button[data-s=p]::after{display:block;background:var(--warn)}
 nav button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
 #bar{display:flex;justify-content:space-between;gap:8px;padding:2px 10px 6px;font-size:12px;color:var(--mut)}
 #warn{font-weight:700;color:var(--warn)}#warn.bad{color:var(--bad)}
@@ -23,9 +23,9 @@ label{display:block;font-size:13px;color:var(--mut)}
 .in{display:block;width:100%;height:46px;margin-top:3px;background:var(--fld);color:var(--fg);border:1px solid var(--fldb);border-radius:8px;font-size:18px;min-width:0;padding:0 8px;text-align:center}
 input.n{text-align:left;font-size:16px;height:42px;margin-top:8px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.r{display:grid;grid-template-columns:22px 1fr 1fr 1.9fr;gap:5px;align-items:center;margin-bottom:6px}
+.r{display:grid;grid-template-columns:16px .8fr .8fr 2.5fr;gap:4px;align-items:center;margin-bottom:6px}
 .r span,.r b{text-align:center;font-size:13px;color:var(--mut);font-weight:600}
-.r .in{margin:0}
+.r .in{margin:0;padding:0 2px}
 .rb{display:flex;gap:3px}
 .rb button{flex:1;height:46px;padding:0;border:1px solid var(--fldb);border-radius:8px;background:var(--fld);color:var(--fg);font-size:17px;font-weight:600}
 .rb button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
@@ -49,7 +49,7 @@ textarea{display:none;width:100%;height:220px;margin-top:8px;font:13px/1.35 ui-m
 .chip{flex:1;border-radius:10px;padding:6px 4px;text-align:center;background:var(--bg);border:1px solid var(--ln)}
 .chip b{display:block;font-size:21px;line-height:1.1}.chip i{display:block;font-style:normal;font-size:12px;color:var(--mut)}
 .chip.rr{background:var(--ac);border-color:var(--ac);color:var(--bg)}.chip.rr i{color:inherit;opacity:.85}
-.last{font-size:13px;color:var(--mut);margin-bottom:8px}.aim{font-size:15px;font-weight:700;color:var(--ac);margin-bottom:8px}
+.last{font-size:16px;color:var(--fg);margin-bottom:8px}.aim{font-size:15px;font-weight:700;color:var(--ac);margin-bottom:8px}
 .cf{margin-top:8px}.ck{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--fg)}.ck input{width:24px;height:24px}
 .nt{display:none}.nt.on{display:block}.lk{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ac);font-size:15px;font-weight:600;padding:8px 0 2px}
 details{margin-top:6px}summary{padding:12px 0;font-weight:600;color:var(--mut)}
@@ -119,19 +119,19 @@ let h=`<section class="p" id="p0"><h2>Week ${W} summary</h2>${PLAN?'':`<div clas
 <div class="t">Restore reads an export file you saved earlier and refills this page. Use it if the page ever opens empty.</div>
 <button class="btn alt" onclick="document.getElementById('rf').click()">Restore from a saved export</button>${LS.get('trk_v8_before_restore')?`<button class="btn alt" onclick="undoRestore()">Undo the last restore</button>`:''}<input type="file" id="rf" accept=".txt,.json,text/plain,application/json" style="display:none" onchange="restore(this.files[0])">
 <button class="btn dng" style="margin-top:14px" onclick="reset()">Erase this week's entries</button></details></div>
-<div class="t" style="padding:0 4px">Tab dots: amber = entries not exported yet, green = exported. Tracker build 9.1 (web app 1.2).</div></section>`;
+<div class="t" style="padding:0 4px">Tab dots: amber = not saved to Files yet, green = saved. The underlined tab is today. Tracker build 9.2 (web app 1.3).</div></section>`;
 D.forEach((d,i)=>{const s=d[0],Dy='d'+d[1];
-h+=`<section class="p" id="p${i+1}" data-s="${s}"><h2>${d[1]}: ${esc(d[2])}</h2>${rest(d)?`<div class="t" style="padding:0 2px">No training planned today.</div><div class="card"><h3>Readiness</h3><div class="t">1 = worst, 5 = best, except where marked.</div>${rgrid(Dy)}<label style="margin-top:8px">Zone 2 session (min)${num(Dy+'z','numeric')}</label><label style="margin-top:8px">Note<input class="in n" id="${Dy}n" data-k="${Dy}n" placeholder="Anything unusual: sleep, child, work, illness"></label><div class="sug" id="${s}sg" style="display:none"></div></div></section>`:`<div class="t" style="padding:0 2px">Matching letters (A1/A2) are a superset: alternate sets, rest after the pair.</div>
+h+=`<section class="p" id="p${i+1}" data-s="${s}"><h2>${d[1]}: ${esc(d[2])}</h2>${rest(d)?`<div class="t" style="padding:0 2px">No training planned today.</div><div class="card"><h3>Readiness</h3><div class="t">1 = worst, 5 = best, except where marked.</div>${rgrid(Dy)}<label style="margin-top:8px">Zone 2 session (min)${num(Dy+'z','numeric')}</label><label style="margin-top:8px">Note<input class="in n" id="${Dy}n" data-k="${Dy}n" placeholder="Anything unusual: sleep, child, work, illness"></label><div class="sug" id="${s}sg" style="display:none"></div></div><button class="btn" onclick="saveW(null,'${s}exm')">Save to Files</button><div class="msg" id="${s}exm">Saves the whole week so far as one export file.</div></section>`:`${d[3].some(e=>e[4])?`<div class="t" style="padding:0 2px">Matching letters (A1/A2) are a superset: alternate sets, rest after the pair.</div>`:''}
 <div class="card"><label>Date<input type="date" class="in" id="${s}dt" data-k="${s}dt"></label>
 <h3 style="margin-top:12px">Readiness (answer first)</h3><div class="t">1 = worst, 5 = best, except where marked.</div>${rgrid(Dy)}
 <label style="margin-top:8px">Pain or niggles (blank if none)<input class="in n" id="${s}rp" data-k="${s}rp"></label><div class="sug" id="${s}sg"></div>
 <button class="btn alt" id="${s}bt" onclick="t0('${s}')">Start session timer</button></div>`}`;
 if(rest(d))return;
-d[3].forEach((e,j)=>{h+=`<div class="card cd" id="${s}${j}c"><div class="nm">${e[4]?`<span class="ss">${esc(e[4])}</span> `:''}${esc(e[0])}</div><div class="chips"><div class="chip"><b>${+e[1]}</b><i>sets</i></div><div class="chip"><b${String(e[2]).length>7?' style="font-size:15px;padding:4px 0"':''}>${esc(e[2])}</b><i>reps</i></div><div class="chip rr"><b>${esc(e[3])}</b><i>target RIR</i></div></div>${e[5]?`<div class="last">${esc(e[5])}</div>`:''}${PREV[s+j]&&PREV[s+j].last?`<div class="last">Last: ${esc(PREV[s+j].last)}</div>`:''}${PREV[s+j]&&PREV[s+j].aim?`<div class="aim">Aim: ${esc(PREV[s+j].aim)}</div>`:''}<div class="r"><b>Set</b><b>Load (${unit(e[0])})</b><b>Reps</b><b>RIR</b></div>`;
+d[3].forEach((e,j)=>{h+=`<div class="card cd" id="${s}${j}c"><div class="nm">${e[4]?`<span class="ss">${esc(e[4])}</span> `:''}${esc(e[0])}</div><div class="chips"><div class="chip"><b>${+e[1]}</b><i>sets</i></div><div class="chip"><b${String(e[2]).length>7?' style="font-size:15px;padding:4px 0"':''}>${esc(e[2])}</b><i>reps</i></div><div class="chip rr"><b>${esc(e[3])}</b><i>target RIR</i></div></div>${e[5]?`<div class="last">${esc(e[5])}</div>`:''}${PREV[s+j]&&PREV[s+j].last?`<div class="last">Last: ${esc(PREV[s+j].last)}</div>`:''}${PREV[s+j]&&PREV[s+j].aim?`<div class="aim">Aim: ${esc(PREV[s+j].aim)}</div>`:''}<div class="r"><b></b><b>${unit(e[0])}</b><b>Reps</b><b>RIR</b></div>`;
 for(let k=0;k<e[1];k++){const q=s+j+'i'+k;h+=`<div class="r"><span>${k+1}</span>${num(s+j+'l'+k)}${num(s+j+'r'+k,'numeric')}<div class="rb" data-f="${q}">${[0,1,2,3].map(n=>`<button type="button" data-v="${n}">${n==3?'3+':n}</button>`).join('')}<input type="hidden" id="${q}" data-k="${q}"></div></div>`}
 h+=`<div class="fl" id="${s}${j}f">Top of range on every set: add load next session.</div><button type="button" class="lk" id="${s}${j}nb" onclick="tn('${s}${j}')">+ Note</button><div class="nt" id="${s}${j}nt"><input class="in n" id="${s}${j}n" data-k="${s}${j}n" placeholder="Note: swap, pain, anything unusual"><label class="cf ck"><input type="checkbox" id="${s}${j}cb" onchange="ckc(this,'${s}${j}cf')"> Keep this change next week</label><input type="hidden" id="${s}${j}cf" data-k="${s}${j}cf"></div></div>`});
 h+=`<div class="card"><h3>After the session</h3><div class="g2"><label>Session status${sel(s+'st',null,['Done','Partial','Skipped'])}</label><label>Duration (min) <i class="inv">filled by the timer</i>${num(s+'du','numeric')}</label></div><label style="margin-top:8px">How hard was the whole session? <i class="inv">0 = rest, 5 = hard, 7 = very hard, 10 = maximal. Answer within half an hour.</i>${sel(s+'rpe',null,[0,1,2,3,4,5,6,7,8,9,10])}</label></div><button class="btn" onclick="saveW('${s}')">Save to Files</button><div class="msg" id="${s}exm">Saves the whole week so far as one export file.</div></section>`});
-['Sat','Sun'].forEach((Dy,i)=>{const k='d'+Dy;h+=`<section class="p" id="p${6+i}"><h2>${Dy}: readiness</h2><div class="card"><div class="t">1 = worst, 5 = best, except where marked.</div>${rgrid(k)}<label style="margin-top:8px">Zone 2 session (min)${num(k+'z','numeric')}</label><label style="margin-top:8px">Note<input class="in n" id="${k}n" data-k="${k}n" placeholder="Anything unusual: sleep, child, work, illness"></label></div></section>`});
+['Sat','Sun'].forEach((Dy,i)=>{const k='d'+Dy;h+=`<section class="p" id="p${6+i}"><h2>${Dy}: readiness</h2><div class="card"><div class="t">1 = worst, 5 = best, except where marked.</div>${rgrid(k)}<label style="margin-top:8px">Zone 2 session (min)${num(k+'z','numeric')}</label><label style="margin-top:8px">Note<input class="in n" id="${k}n" data-k="${k}n" placeholder="Anything unusual: sleep, child, work, illness"></label></div><button class="btn" onclick="saveW(null,'${k}exm')">Save to Files</button><div class="msg" id="${k}exm">Saves the whole week so far as one export file.</div></section>`});
 document.getElementById('app').innerHTML=h;
 document.getElementById('nav').innerHTML=['Week'].concat(D.map(d=>d[1]),['Sat','Sun']).map((t,i)=>`<button data-t="${i}">${t}</button>`).join('');
 document.querySelectorAll('[data-k]').forEach(e=>{if(st[e.dataset.k]!=null)e.value=st[e.dataset.k]});
@@ -164,6 +164,14 @@ const wmeta=()=>({v:1,tv:TV,pv:PV,kind:'weekly',week:W,start:V('wks')||null,mood
 const dmeta=()=>({v:1,tv:TV,pv:PV,kind:'daily',week:W,start:V('wks')||null});
 function weekText(){const act=D.filter(hasData),man={v:1,tv:TV,pv:PV,kind:'manifest',week:W,start:V('wks')||null,sessions:act.map(d=>d[0]),days:drows().map(r=>r.day),weekly:hasWeekly()};
 return [pack('manifest',man,[])].concat(act.map(d=>{const[m,r]=build(d[0]);return pack('session',m,r)}),hasWeekly()?[pack('weekly',wmeta(),[])]:[],[pack('daily',dmeta(),drows())]).join('\n\n')}
+// What has not reached a file yet. A day is its session (training days) plus its readiness row; the check-in is its own part.
+const rowOf=Dy=>drows().find(r=>r.day===Dy);
+function part(key,txt){return !st[key]?'new':st[key]===fnv(txt)?'ok':'chg'}
+function dayExp(Dy){const d=D.find(x=>x[1]==Dy),row=rowOf(Dy),a=d?expState(d[0]):'none',b=row?part('xd'+Dy,JSON.stringify(row)):'none';
+return a==='none'&&b==='none'?'none':a==='chg'||b==='chg'||(a==='ok'&&b==='new')||(a==='new'&&b==='ok')?'chg':a==='new'||b==='new'?'new':'ok'}
+const wkExp=()=>hasWeekly()?part('xk',JSON.stringify(wmeta())):'none';
+const training=Dy=>!!st['t0'+Dy.toLowerCase()]; // the timer runs: he is in the middle of it, so no reminder yet
+const unsaved=()=>DAYS.filter(Dy=>['new','chg'].includes(dayExp(Dy))).concat(['new','chg'].includes(wkExp())?['check-in']:[]);
 function expState(s){const d=D.find(x=>x[0]==s);if(!hasData(d))return'none';const x=st['xs'+s];if(!x)return'new';const[m,r]=build(s);return x===fnv(body(m,r))?'ok':'chg'}
 function wkHTML(){const off=offDay();
 let t='<div class="card"><h3>Readiness</h3><table><tr><th></th><th>Qual</th><th>Rest</th><th>Sore</th><th>Strs</th><th>Mot</th><th>Min</th></tr>';
@@ -175,29 +183,31 @@ let L='';
 DAYS.forEach((Dy,i)=>{if(i>off)return;const iss=[];let tag='';
 const mf=FIELDS.filter(f=>V('d'+Dy+f[0])==='').map(f=>f[1]);if(mf.length)iss.push(mf.length==FIELDS.length?'no readiness':'readiness: '+mf.join(', '));
 const d=D.find(x=>x[1]==Dy);
-if(d&&!rest(d)){const s=d[0],stt=V(s+'st'),sc=setStat(d),es=expState(s);
+if(d&&!rest(d)){const s=d[0],stt=V(s+'st'),sc=setStat(d);
 if(stt!=='Skipped'){if(sc[0]<sc[1])iss.push(sc[0]>0?sc[0]+'/'+sc[1]+' sets':'no sets');if(!stt&&(sc[0]>0||i<off))iss.push('status not set')}
-if(stt&&(es==='new'||es==='chg'))iss.push(es==='chg'?'changed since export':'not exported');
-if(!iss.length&&es==='ok')tag=', exported'}
+}
+const de=dayExp(Dy);if((de==='new'||de==='chg')&&!training(Dy))iss.push(de==='chg'?'changed since the last save to Files':'not saved to Files');
+if(!iss.length&&de==='ok')tag=', saved to Files';
 L+='<div class="ln"><b>'+Dy+'</b>'+(iss.length?'<span class="bd">'+iss.join('; ')+'</span>':'<span class="gd">complete'+tag+'</span>')+'</div>'});
+{const w=wkExp();if(w==='new'||w==='chg')L+='<div class="ln"><b>Check-in</b><span class="bd">'+(w==='chg'?'changed since the last save to Files':'not saved to Files')+'</span></div>'}
 if(off>=5){const mw=[['wbw','weight'],['wma','arm'],['wmc','chest'],['wmw','waist'],['wmt','thigh'],['wcm','mood']].filter(x=>V(x[0])==='').map(x=>x[1]);if(mw.length)L+='<div class="ln"><b>Week</b><span class="bd">'+(mw.length==6?'check-in not filled':'check-in: '+mw.join(', '))+'</span></div>'}
 t+='<div class="card"><h3>Still to fill</h3>'+(L||'<div class="t">Nothing due yet.</div>')+'</div>';
 return t}
 function xstat(){const w=st['xw'];return 'Week export: '+(!w?'not copied yet':w===fnv(weekText())?'up to date':'changed since last copy')+'.'}
-function bar(){const n=D.filter(d=>V(d[0]+'st')&&['new','chg'].includes(expState(d[0]))).length;
+function bar(){const u=unsaved().filter(x=>x==='check-in'||!training(x)),n=u.length;
 document.getElementById('sav').textContent=!svOK?'Not saving on this phone. Export after every session.':lastSave?'Autosaved '+tm(lastSave):'Loaded';
-const w=document.getElementById('warn');w.textContent=!svOK?'Storage blocked':n?n+' not exported':'';w.className=!svOK?'bad':'';w.onclick=()=>show(0)}
+const w=document.getElementById('warn');w.textContent=!svOK?'Storage blocked':n?'Not saved to Files: '+(n>2?n+' items':u.join(', ')):'';w.className=!svOK?'bad':'';w.onclick=()=>show(0)}
 function refresh(){D.forEach(d=>{if(rest(d))return;const s=d[0],r=sug(s),e=document.getElementById(s+'sg');e.textContent=r.t;e.className='sug '+r.c;
 document.getElementById(s+'bt').textContent=st['t0'+s]?'Session timer running':'Start session timer';
 d[3].forEach((x,j)=>{document.getElementById(s+j+'f').classList.toggle('on',flag(s,j,x));let ok=1;for(let k=0;k<x[1];k++)if(!V(s+j+'r'+k)||V(s+j+'i'+k)==='')ok=0;document.getElementById(s+j+'c').classList.toggle('done',!!ok)})});
 document.querySelectorAll('.rb').forEach(rb=>{const v=V(rb.dataset.f);rb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==v&&v!==''))});
 document.querySelectorAll('.in').forEach(e=>{e.classList.toggle('f',e.value!=='');if(e.inputMode==='decimal'||e.inputMode==='numeric')e.classList.toggle('nn',typeof nv(e.value)==='string')});
 D.forEach(d=>{const s=d[0];d[3].forEach((x,j)=>{const nt=document.getElementById(s+j+'nt'),nb=document.getElementById(s+j+'nb'),cb=document.getElementById(s+j+'cb');if(V(s+j+'n')!=='')nt.dataset.o='1';nt.classList.toggle('on',nt.dataset.o==='1');nb.style.display=nt.dataset.o==='1'?'none':'block';cb.checked=V(s+j+'cf')==='Yes'})});
-document.querySelectorAll('nav button').forEach((b,i)=>{let g='';if(i>=1&&i<=5&&!rest(D[i-1])){const es=expState(D[i-1][0]);g=es==='ok'?'ok':es==='none'?'':'p'}else if(i>=1)g=has('d'+DAYS[i-1])?'ok':'';b.dataset.s=g});
+document.querySelectorAll('nav button').forEach((b,i)=>{let g='';{const es=i?dayExp(DAYS[i-1]):wkExp();g=es==='ok'?'ok':es==='none'?'':'p'}b.dataset.s=g;b.classList.toggle('td',i>0&&i===1+offDay())});
 bar();if(cur==0){document.getElementById('wk').innerHTML=wkHTML();document.getElementById('xst').textContent=xstat()}}
 function tn(id){const nt=document.getElementById(id+'nt');nt.dataset.o='1';refresh();document.getElementById(id+'n').focus()}
 function ckc(el,id){const v=el.checked?'Yes':'';document.getElementById(id).value=v;st[id]=v;sv();refresh()}
-function markAll(){D.filter(hasData).forEach(d=>{const[m,r]=build(d[0]);st['xs'+d[0]]=fnv(body(m,r))})}
+function markAll(){D.filter(hasData).forEach(d=>{const[m,r]=build(d[0]);st['xs'+d[0]]=fnv(body(m,r))});drows().forEach(r=>{st['xd'+r.day]=fnv(JSON.stringify(r))});if(hasWeekly())st['xk']=fnv(JSON.stringify(wmeta()))}
 function finish(s){if(st['t0'+s]){const m=Math.round((Date.now()-st['t0'+s])/60000);delete st['t0'+s];
 if(!V(s+'du')){if(m<=240)put(s+'du',String(m));else ask('The session timer was left running ('+Math.round(m/60)+' hours), so the duration was not filled in. Type it yourself if you remember it.','OK',null,()=>{})}}}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;st[k]=t.value;
@@ -223,11 +233,11 @@ try{navigator.clipboard.writeText(o.value).then(done,fb)}catch(x){fb()}}
 const stamped=t=>t+'\n\nSAVED '+new Date().toISOString().slice(0,19)+'Z\n'; // the tool orders saves by this line, because copying a file changes its own time
 function exW(){const t=weekText();st['xw']=fnv(t);markAll();sv();const o=document.getElementById('wex');o.value=stamped(t);cp(o,'wexm');refresh()}
 async function shareFile(name,text,type,mid){const M=document.getElementById(mid||'svm'),f=new File([text],name,{type});
-try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});M.textContent='Shared. Choose Save to Files.';return true}}catch(e){if(e&&e.name==='AbortError'){M.textContent='Cancelled.';return false}}
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});M.textContent='Handed over. If you did not finish Save to Files, press the button again.';return true}}catch(e){if(e&&e.name==='AbortError'){M.textContent='Cancelled.';return false}}
 try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();M.textContent='File downloaded.';return true}catch(e){M.textContent='Could not save a file here. Use Copy week export on the Week tab.';return false}}
 const p2=n=>String(n).padStart(2,'0');
 function fname(){const n=new Date();return 'Log week of '+(V('wks')||ymd(n)).replace(/-/g,'.')+' export '+p2(n.getHours())+p2(n.getMinutes())+'.txt'}
-async function saveW(s){const mid=s?s+'exm':'svm',M=document.getElementById(mid);
+async function saveW(s,at){const mid=s?s+'exm':at||'svm',M=document.getElementById(mid);
 if(s){const d=D.find(x=>x[0]==s);if(!hasData(d)){M.textContent='Nothing is logged for this day yet, so there is nothing to save.';return}finish(s);if(!V(s+'dt')){const x=dstr(DAYS.indexOf(dayOf(s)));if(x)put(s+'dt',x)}sv()}
 else if(!D.some(hasData)&&!has('d')&&!hasWeekly()){M.textContent='Nothing is logged yet, so there is nothing to save.';return}
 const t=weekText();if(await shareFile(fname(),stamped(t),'text/plain',mid)){st['xw']=fnv(t);markAll();sv();refresh()}}
@@ -266,7 +276,7 @@ if(exists){ask('Replace what this phone holds for week '+wn+' with the contents 
 go()}catch(e){M.textContent='Could not restore: '+(e&&e.message?e.message:'not a valid file')}};r.readAsText(f)}
 function loadPlan(f){if(!f)return;const r=new FileReader();r.onload=()=>{const M=document.getElementById(NEED?'ovm':'pfm');try{const o=JSON.parse(r.result);if(o.trkplan!==1||!(o.week>0)||!o.start)throw new Error('not a plan file');
 if(!Array.isArray(o.D)||!o.D.length||!o.D.every(d=>Array.isArray(d)&&Array.isArray(d[3])))throw new Error('the plan file has no training days');
-const kk='trk_v8_w'+o.week;let cur={};try{cur=JSON.parse(LS.get(kk)||'{}')||{}}catch(e){cur={}}
+leaving(o.week,()=>{const kk='trk_v8_w'+o.week;let cur={};try{cur=JSON.parse(LS.get(kk)||'{}')||{}}catch(e){cur={}}
 const entered=Object.keys(cur).some(x=>x!=='wks'&&x!=='awks'&&cur[x]!==''&&cur[x]!=null);
 const isMon=x=>{const d=new Date(x+'T00:00:00');return d.getDay()===1};
 const empty=NEED&&!LS.get('trk_v8_cur');
@@ -274,8 +284,10 @@ const fin=()=>{if(!entered){cur.wks=o.start;delete cur.awks}else if(!cur.wks)cur
 if(!LS.set('trk_v8_plan'+o.week,JSON.stringify(o))||!LS.set(kk,JSON.stringify(cur))||!LS.set('trk_v8_cur',String(o.week))){M.textContent=FULL;return}if(empty)LS.set('trk_v8_fresh',String(o.week));location.reload()};
 if(cur.wks&&cur.wks!==o.start&&entered&&!isMon(cur.wks)&&isMon(o.start)){ask('Week '+o.week+' starts on '+cur.wks+', which is not a Monday. The plan says Monday '+o.start+'.\n\nChange the week start to '+o.start+'? (daily-row dates will follow; session dates you already entered stay as they are.)','Change week start','Leave it',y=>{if(y)cur.wks=o.start;delete cur.awks;fin()});return}
 if(cur.wks&&cur.wks!==o.start&&entered){ask('Week '+o.week+' already has entries that start Monday '+cur.wks+', but this plan starts Monday '+o.start+'.\n\nLoad the plan and keep the entries\' dates as they are?','Load plan','Stop',y=>{if(y)fin()});return}
-fin()}catch(e){M.textContent='Could not load plan: '+(e&&e.message?e.message:'invalid file')}};r.readAsText(f)}
+fin()})}catch(e){M.textContent='Could not load plan: '+(e&&e.message?e.message:'invalid file')}};r.readAsText(f)}
 function reset(){ask('Erase everything entered for week '+W+'? Save an export first. This cannot be undone.','Erase week '+W,'Keep my entries',y=>{if(y){try{localStorage.removeItem(K)}catch(e){}st={};location.reload()}},true)}
+function leaving(to,go){const u=NEED?[]:unsaved();if(to==W||!u.length){go();return}
+ask('Week '+W+' has entries that were never saved to Files ('+u.join(', ')+'). The PC does not have them yet.\n\nStop, press Save to Files, then come back. They stay on this phone either way.','Stop, I will save first','Go on without saving',y=>{if(!y)go()})}
 function newestPlan(){let b=null;storedPlans().forEach(w=>{try{const o=JSON.parse(LS.get('trk_v8_plan'+w));if(o&&Array.isArray(o.D)&&o.D.length&&(!b||w>b.week))b=o}catch(e){}});return b}
 function storedPlans(){const a=[];try{for(let i=0;i<localStorage.length;i++){const m=/^trk_v8_plan(\d+)$/.exec(localStorage.key(i));if(m)a.push(+m[1])}}catch(e){}return a}
 function startWeek(w,start){const b=newestPlan(),o={trkplan:1,week:w,start:start,cap:b&&b.cap||60,note:'Started on the phone without a plan file: the same exercises as '+(b?'week '+b.week:'the built-in program')+', without Last and Aim lines.',D:b?b.D:D0,prev:{}};
@@ -284,6 +296,7 @@ if(!LS.set('trk_v8_plan'+w,JSON.stringify(o))||!LS.set('trk_v8_w'+w,JSON.stringi
 function startTyped(){const w=parseInt(document.getElementById('ovw').value),d=document.getElementById('ovd').value,M=document.getElementById('ovm');
 if(!(w>0&&w<1000)){M.textContent='Type the week number. It is on your last plan file or packet.';return}if(!d||new Date(d+'T00:00:00').getDay()!==1){M.textContent='The week has to start on a Monday.';return}startWeek(w,d)}
 chkWks();const o0=offDay();
+if(!NEED&&st['xw']&&!st['xk']&&!DAYS.some(d=>st['xd'+d])&&st['xw']===fnv(weekText())){markAll();sv()} // saved completely on build 9.1 or older: that still counts
 if(NEED){document.getElementById('nav').style.display='none';document.getElementById('sav').textContent='';
 document.getElementById('app').innerHTML=`<section class="p on"><h2>Load a plan first</h2><div class="card"><div class="t">${LS.get('trk_v8_cur')?'There is no plan and nothing logged for week '+W+' on this phone.':'This phone holds no training data yet. If you have trained before, load this week\'s plan, then restore your last export.'}</div>
 <button class="btn" onclick="document.getElementById('pf').click()">Load plan file</button><input type="file" id="pf" accept=".json,application/json" style="display:none" onchange="loadPlan(this.files[0])">
@@ -291,8 +304,10 @@ document.getElementById('app').innerHTML=`<section class="p on"><h2>Load a plan 
 ${storedWeeks().length>1?`<label style="margin-top:8px">Or open a week on this phone<select class="in" onchange="if(this.value){LS.set('trk_v8_cur',this.value);location.reload()}"><option></option>${storedWeeks().filter(w=>w!=W).map(w=>`<option>${w}</option>`).join('')}</select></label>`:''}
 <details><summary>No plan file at hand</summary><div class="t">Starts the week with the newest program on this phone, or the built-in one, without Last and Aim lines. The week number must be right, or the data lands in the wrong week.</div><div class="g2"><label>Week number<input class="in" id="ovw" inputmode="numeric"></label><label>Monday it starts<input type="date" class="in" id="ovd" value="${V('wks')}"></label></div><button class="btn alt" onclick="startTyped()">Start without a plan</button></details></div></section>`}
 else{if(o0>6){const n=Math.floor(o0/7),x=dstr(7*n),have=storedWeeks().filter(k=>{try{return k!=W&&JSON.parse(LS.get('trk_v8_w'+k)).wks===x}catch(e){return false}}),w=have.length?have[0]:W+n;const own=!!LS.get('trk_v8_plan'+w);document.getElementById('over').innerHTML=`<div class="card" style="border-left:5px solid var(--bad)"><b>Week ${W} is over.</b><div class="t" style="margin:4px 0 0">${own?'':`Load the plan for week ${w} below before you log anything new. `}Entries made here still count as week ${W}.</div><button class="btn alt" id="ovn">${own?`Go to week ${w}`:`Start week ${w} without a plan file`}</button></div>`;
-document.getElementById('ovn').onclick=()=>own?startWeek(w,x):ask('Start week '+w+' (Monday '+x+') with the same exercises, without Last and Aim lines? If you have the plan file, load that instead.','Start week '+w,'Cancel',y=>{if(y)startWeek(w,x)})}
+document.getElementById('ovn').onclick=()=>leaving(w,()=>own?startWeek(w,x):ask('Start week '+w+' (Monday '+x+') with the same exercises, without Last and Aim lines? If you have the plan file, load that instead.','Start week '+w,'Cancel',y=>{if(y)startWeek(w,x)}))}
 show(o0>6?0:1+Math.max(0,o0));
 if(LS.get('trk_v8_fresh')===String(W))ask('This phone was empty when you loaded the plan. If you already logged sets or readiness for week '+W+', restore your last export now. Otherwise the next save would leave them out.','Restore my last export','Nothing to restore',y=>{if(y)document.getElementById('rf').click();else try{localStorage.removeItem('trk_v8_fresh')}catch(e){}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&o0<=6&&offDay()>6)location.reload()})}
+let seen=ymd(new Date());const back=()=>{if(document.hidden)return;if(o0<=6&&offDay()>6){location.reload();return}
+const now=ymd(new Date());if(now===seen)return;seen=now;const o=offDay();if(o>=0&&o<=6&&!DAYS.some(training))show(1+o);else refresh()}; // a new day: open today, unless a session timer is still running
+document.addEventListener('visibilitychange',back);window.addEventListener('pageshow',back)}
 </script></body></html>
