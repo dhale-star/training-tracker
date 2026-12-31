@@ -1,7 +1,7 @@
 // Training Log web app service worker.
 // When online, always take the newest page (waiting at most 2.5 s, so a weak gym signal never blocks opening).
 // When offline or slow, open the last copy saved on the phone. Training data lives in the page's own storage and is never touched here.
-const CACHE = 'trk-webapp-2.0';
+const CACHE = 'trk-webapp-2.2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 // Only this app's own old copies are removed: other apps share this address.
