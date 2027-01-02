@@ -168,7 +168,7 @@ let h=`<section class="p" id="p0"><div class="top"><div class="hl"><h2>Week ${W}
 <div class="t">Restore reads an export file you saved earlier and refills this page. Use it if the page ever opens empty.</div>
 <button class="btn alt" onclick="document.getElementById('rf').click()">Restore from a saved export</button>${LS.get('trk_v8_before_restore')?`<button class="btn alt" onclick="undoRestore()">Undo the last restore</button>`:''}<input type="file" id="rf" accept=".txt,.json,text/plain,application/json" style="display:none" onchange="restore(this.files[0])">
 <button class="btn dng" style="margin-top:16px" onclick="reset()">Erase this week's entries</button></details><div class="msg" id="rsm" style="color:var(--bad)"></div></div></div></div>
-<div class="t">Tab dots: amber = not saved to Files yet, green = saved. The underlined tab is today. Tracker build 10.3 (web app 2.3).</div></section>`;
+<div class="t">Tab dots: amber = not saved to Files yet, green = saved. The underlined tab is today. Tracker build 10.4 (web app 2.4).</div></section>`;
 const SAVES='Saves the whole week so far as one export file.';
 D.forEach((d,i)=>{const s=d[0],Dy='d'+d[1];
 if(rest(d)){h+=`<section class="p" id="p${i+1}" data-s="${s}"><div class="wd"><div class="top"><div class="hl"><h2>${d[1]}: ${esc(d[2])}</h2></div></div><div class="t">No training planned today.</div><h3 style="margin-top:16px">Readiness</h3>${scale}${rgrid(Dy)}${zone(Dy)}<div class="sug" id="${s}sg" style="display:none"></div><button class="btn" onclick="saveW(null,'${s}exm')">Save to Files</button><div class="msg" id="${s}exm">${SAVES}</div></div></section>`;return}
@@ -326,19 +326,20 @@ document.querySelectorAll('.rb').forEach(rb=>{const v=V(rb.dataset.f);rb.classLi
 document.querySelectorAll('.in').forEach(e=>{e.classList.toggle('f',e.value!=='');if(e.inputMode==='decimal'||e.inputMode==='numeric')e.classList.toggle('nn',typeof nv(e.value)==='string')});
 D.forEach(d=>{const s=d[0];d[3].forEach((x,j)=>{const nt=document.getElementById(s+j+'nt'),nb=document.getElementById(s+j+'nb'),cb=document.getElementById(s+j+'cb');if(V(s+j+'n')!=='')nt.dataset.o='1';nt.classList.toggle('on',nt.dataset.o==='1');nb.style.display=nt.dataset.o==='1'?'none':'block';cb.checked=V(s+j+'cf')==='Yes'})});
 document.querySelectorAll('nav button').forEach((b,i)=>{let g='';{const es=i?dayExp(DAYS[i-1]):wkExp();g=es==='ok'?'ok':es==='none'?'':'p'}b.dataset.s=g;b.classList.toggle('td',i>0&&i===1+offDay());if(i===cur)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-bar();if(cur==0){const x=wkHTML(),e=document.getElementById('wkps');document.getElementById('wk').innerHTML=x[0];document.getElementById('wkr').innerHTML=x[1];e.innerHTML=x[2];e.setAttribute('aria-label',x[3]);document.getElementById('xst').textContent=xstat()}}
+bar();document.getElementById('wsel').disabled=!!LIVE;if(cur==0){const x=wkHTML(),e=document.getElementById('wkps');document.getElementById('wk').innerHTML=x[0];document.getElementById('wkr').innerHTML=x[1];e.innerHTML=x[2];e.setAttribute('aria-label',x[3]);document.getElementById('xst').textContent=xstat()}}
 function tn(id){const nt=document.getElementById(id+'nt');nt.dataset.o='1';refresh();document.getElementById(id+'n').focus()}
 function ckc(el,id){const v=el.checked?'Yes':'';document.getElementById(id).value=v;st[id]=v;sv();refresh()}
 function markAll(){D.filter(hasData).forEach(d=>{const[m,r]=build(d[0]);st['xs'+d[0]]=fnv(body(m,r))});drows().forEach(r=>{st['xd'+r.day]=fnv(JSON.stringify(r))});if(hasWeekly())st['xk']=fnv(JSON.stringify(wmeta()))}
-function finish(s){if(st['t0'+s]){const m=Math.round((Date.now()-st['t0'+s])/60000);delete st['t0'+s];
-if(!V(s+'du')&&!(V(s+'st')==='Skipped'&&!trained(st,s))&&!(st['la'+s]&&m<10)){if(m<=240)put(s+'du',String(m));else ask('The session timer was left running ('+Math.round(m/60)+' hours), so the duration was not filled in. Type it yourself if you remember it.','OK',null,()=>{})}}}
+function finish(s){if(st['t0'+s]){const f=st['a'+s+'du']?+V(s+'du')||0:0,m=f+Math.round((Date.now()-st['t0'+s])/60000);delete st['t0'+s]; // f: filled in by an earlier stop of this workout, so the new time comes on top; minutes he typed are never touched
+if((f||!V(s+'du'))&&!(V(s+'st')==='Skipped'&&!trained(st,s))&&!(st['la'+s]&&m<10)){if(m<=240)put(s+'du',String(m),1);else ask('The session timer was left running ('+Math.round(m/60)+' hours), so the duration was not filled in. Type it yourself if you remember it.','OK',null,()=>{})}}}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;st[k]=t.value;
 const m=/^([a-z]{3}\d+)l(\d+)$/.exec(t.id);
 if(m&&t.value){delete st['a'+t.id];for(let n=+m[2]+1;;n++){const id=m[1]+'l'+n,el=document.getElementById(id);if(!el)break;if(!el.value||st['a'+id])put(id,t.value,1);else break}}
 const ms=/^([a-z]{3})st$/.exec(t.id);if(ms&&t.value)endLive(ms[1]);
+if(/^[a-z]{3}du$/.test(t.id))delete st['a'+t.id]; // typed by him
 if(/^[a-z]{3}dt$/.test(t.id))delete st['ld'+t.id.slice(0,3)]; // his own date now, no longer the one Start filled in
 const md=/^([a-z]{3})\d+[lrin]/.exec(t.id)||/^([a-z]{3})(du|st|rp)$/.exec(t.id);if(md&&DAYS.map(x=>x.toLowerCase()).includes(md[1])&&!V(md[1]+'dt')&&t.value){const x=dstr(DAYS.findIndex(y=>y.toLowerCase()==md[1]));if(x)put(md[1]+'dt',x)}
-const mt=/^([a-z]{3}\d+)[lri](\d+)$/.exec(t.id);if(mt){const pre=mt[1],k2=mt[2],dn=V(pre+'l'+k2)!==''&&V(pre+'r'+k2)!==''&&V(pre+'i'+k2)!=='';if(dn){if(!st['ts'+pre+'s'+k2])st['ts'+pre+'s'+k2]=Date.now()}else delete st['ts'+pre+'s'+k2];autoStart(pre.slice(0,3))}
+const mt=/^([a-z]{3}\d+)[lri](\d+)$/.exec(t.id);if(mt){const pre=mt[1],k2=mt[2],dn=V(pre+'l'+k2)!==''&&V(pre+'r'+k2)!==''&&V(pre+'i'+k2)!=='';if(dn){if(!st['ts'+pre+'s'+k2]){st['ts'+pre+'s'+k2]=Date.now();if(V(pre.slice(0,3)+'st')==='Skipped')put(pre.slice(0,3)+'st','')}}else delete st['ts'+pre+'s'+k2];autoStart(pre.slice(0,3))}
 if(/^[a-z]{3}(\d|st$|du$|rpe$)/.test(k))freeze(k.slice(0,3));
 chkWks();sv();refresh()});
 document.addEventListener('click',e=>{const b=e.target.closest('.rb button');if(!b)return;const i=document.getElementById(b.parentNode.dataset.f);i.value=i.value===b.dataset.v?'':b.dataset.v;i.dispatchEvent(new Event('input',{bubbles:true}))});
@@ -365,7 +366,7 @@ try{navigator.clipboard.writeText(o.value).then(done,fb)}catch(x){fb()}}
 const stamped=t=>t+'\n\nSAVED '+new Date().toISOString().slice(0,19)+'Z\n'; // the tool orders saves by this line, because copying a file changes its own time
 function exW(){const t=weekText();st['xw']=fnv(t);markAll();sv();const o=document.getElementById('wex');o.value=stamped(t);cp(o,'wexm');refresh()}
 async function shareFile(name,text,type,mid){const M=document.getElementById(mid||'svm'),f=new File([text],name,{type});
-try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});M.textContent='Handed over. If you did not finish Save to Files, press the button again.';return true}}catch(e){if(e&&e.name==='AbortError'){M.textContent='Cancelled.';return false}}
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});M.textContent='Handed over. If you did not finish Save to Files, press the button again.';return true}}catch(e){if(e&&e.name==='InvalidStateError')return false;if(e&&e.name==='AbortError'){M.textContent='Cancelled.';return false}}
 try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();M.textContent='File downloaded.';return true}catch(e){M.textContent='Could not save a file here. Use Copy week export on the Week tab.';return false}}
 const p2=n=>String(n).padStart(2,'0');
 function fname(){const n=new Date();return 'Log week of '+(V('wks')||ymd(n)).replace(/-/g,'.')+' export '+p2(n.getHours())+p2(n.getMinutes())+'.txt'}
